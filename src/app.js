@@ -12,6 +12,10 @@ app.set('view engine', 'html');
 app.engine('html', mustacheExpress());
 app.set('views', './views');
 
+app.use(express.json());
+
+
+app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.urlencoded({ extended: true }));
 
 app.use('/', router);

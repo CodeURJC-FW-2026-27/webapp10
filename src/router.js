@@ -139,67 +139,9 @@ const getReviewsErrors = function (req) {
 
 const upload = multer({ dest: 'uploads/' });
 
-const getGenre = function (req) {
-    let genre = [];
-
-    if (req.body.action) {
-        genre.push("Acción");
-    }
-    if (req.body.rpg) {
-        genre.push("RPG");
-    }
-    if (req.body.puzzle) {
-        genre.push("Puzle");
-    }
-    if (req.body.strategy) {
-        genre.push("Estrategia");
-    }
-    if (req.body.shooters) {
-        genre.push("Disparos");
-    }
-    if (req.body.adventure) {
-        genre.push("Aventura");
-    }
-    if (req.body.multiplayer) {
-        genre.push("Multijugador");
-    }
-    if (req.body.car) {
-        genre.push("Coches");
-    }
-    if (req.body.terror) {
-        genre.push("Terror");
-    }
-
-    return genre;
-}
-
-const getPlatform = function (req) {
-    let platform = [];
-
-    if (req.body.pc) {
-        platform.push("PC");
-    }
-    if (req.body.PS4) {
-        platform.push("PS4");
-    }
-    if (req.body.PS5) {
-        platform.push("PS5");
-    }
-    if (req.body.XBOX) {
-        platform.push("XBOX");
-    }
-    if (req.body.nintendoSwitch) {
-        platform.push("Nintendo Switch");
-    }
-    if (req.body.mobilePhone) {
-        platform.push("Teléfono movil");
-    }
-
-    return platform;
-}
-
-const getErrors = function (req, genre, platform, cover, scenes, edit) {
+const getErrors = async function (req, genre, platform, cover, scenes, edit) {
     let errors = [];
+    let exists = await games.getGameByTitle(req.body.title);
     if (!req.body.title || req.body.title.trim() === "") {
         errors.push({
             field: "title",
@@ -210,6 +152,11 @@ const getErrors = function (req, genre, platform, cover, scenes, edit) {
             field: "format",
             message: "El titulo del juego debe empezar por mayuscula."
         });
+    } else if (exists) {
+        errors.push({
+            field: "title",
+            message: "Ya existe un juego con ese titulo."
+        })
     }
 
     if (!req.body.description || req.body.description.trim() === "") {
@@ -381,84 +328,64 @@ router.post('/newElement', upload.fields([
     { name: 'cover', maxCount: MAX_COVER },
     { name: 'scene', maxCount: MAX_SCENE },
 ]), async (req, res) => {
-    let exists = await games.getGameByTitle(req.body.title);
-    if (!exists) {
-        let genre = getGenre(req);
-        let platform = getPlatform(req);
+    let genre = [].concat(req.body.category || []);
+    let platform = [].concat(req.body.platform || []);
 
-        let cover = null;
-        let scenes = [];
+    let cover = null;
+    let scenes = [];
 
-        if (req.files['cover'] && req.files['cover'].length > 0) {
-            cover = req.files['cover'][0].filename;
+    if (req.files['cover'] && req.files['cover'].length > 0) {
+        cover = req.files['cover'][0].filename;
+    }
+
+    if (req.files['scene'] && req.files['scene'].length > 0) {
+        for (let file of req.files['scene']) {
+            scenes.push(file.filename);
         }
+    }
 
-        if (req.files['scene'] && req.files['scene'].length > 0) {
-            for (let file of req.files['scene']) {
-                scenes.push(file.filename);
-            }
-        }
+    let gErrors = await getErrors(req, genre, platform, cover, scenes, false);
 
-        let gErrors = getErrors(req, genre, platform, cover, scenes, false);
-
-
-        if (gErrors.length > 0) {
-            let window = {
-                isError: true,
-                header: "Error",
-                title: "¡Vaya! Hay algunos errores",
-                message: "No hemos podido registrar tu videojuego. Parece que algunos datos del formulario no se han rellenado correctamente.",
-                errors: gErrors,
-                redirect: "/formPrincipalEntity",
-                buttonText: "Volver al formulario"
-            }
-            return res.render('window.html', {
-                window: window
-            });
-        } else {
-            let game = {
-                title: req.body.title,
-                description: req.body.description,
-                launch_age: req.body.year,
-                PEGI: req.body.pegi,
-                genre: genre,
-                developer: req.body.developer,
-                platform: platform,
-                link: req.body.link,
-                cover: cover,
-                scene: scenes
-            };
-
-            await games.addGame(game);
-
-
-            let window = {
-                isError: false,
-                header: "Nuevo juego",
-                title: "Juego guardado",
-                message: "Se ha guardado correctamente el juego en el sistema",
-                errors: null,
-                redirect: "/product-details/" + game._id,
-                buttonText: "Ver detalles del producto"
-            }
-            res.render('window.html', {
-                window: window
-            })
-        }
-    } else {
+    if (gErrors.length > 0) {
         let window = {
             isError: true,
             header: "Error",
             title: "¡Vaya! Hay algunos errores",
             message: "No hemos podido registrar tu videojuego. Parece que algunos datos del formulario no se han rellenado correctamente.",
-            errors: [{
-                field: "title",
-                message: "Ya existe un juego con ese titulo."
-            }],
+            errors: gErrors,
             redirect: "/formPrincipalEntity",
             buttonText: "Volver al formulario"
         }
-        return res.render('window.html', {
+        return res.json({
+            window: window
+        });
+    } else {
+        let game = {
+            title: req.body.title,
+            description: req.body.description,
+            launch_age: req.body.year,
+            PEGI: req.body.pegi,
+            genre: genre,
+            developer: req.body.developer,
+            platform: platform,
+            link: req.body.link,
+            cover: cover,
+            scene: scenes
+        };
+
+        await games.addGame(game);
+
+
+        let window = {
+            isError: false,
+            header: "Nuevo juego",
+            title: "Juego guardado",
+            message: "Se ha guardado correctamente el juego en el sistema",
+            errors: null,
+            redirect: "/product-details/" + game._id,
+            buttonText: "Ver detalles del producto"
+        }
+        return res.json({
             window: window
         });
     }
@@ -810,11 +737,12 @@ router.post('/product-details/:id/editgame', upload.fields([
 router.post('/existProduct', async (req, res) => {
     let game = await games.getGameByTitle(req.body.title);
 
-    let exist = game === null;
-    res.render('existProduct', {
+    let exist = game !== null;
+
+    res.json({
         exist: exist
-    })
-})
+    });
+});
 
 
 
