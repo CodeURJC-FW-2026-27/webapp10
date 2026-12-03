@@ -101,21 +101,11 @@
           <h2>Juegos</h2>
           <a href="/formPrincipalEntity" class="btn btn-primary">Añadir juego</a>
         </div>
-        {{#pageGames}}
-        <div class="col-12 col-md-6 col-lg-4 align-self-center mb-30 trending-items adv">
-          <div class="item">
-            <div class="thumb">
-              <a href="/product-details/{{_id}}"><img src="/image?filename={{cover}}" alt="" class="img-fluid"></a>
-            </div>
-            <div class="down-content">
-              <span class="category">{{genre}}</span>
-              <a href="/product-details/{{_id}}">
-                <h4>{{title}}</h4>
-              </a>
-            </div>
-          </div>
+
+        <div id="moreGames">
+        {{> loadGames}}
         </div>
-        {{/pageGames}}
+
         <div class="d-flex justify-content-center gap-3 mt-4">
           {{#hasPrev}}
           <a href="?idPage={{prevPage}}&searched={{searched}}&genre={{genre}}" class="btn btn-primary">Anterior</a>
@@ -143,13 +133,15 @@
     </div>
   </div>
 
+  <div id="sentinel"></div>
+
   {{> footer}}
 
   <!-- Scripts -->
   <!-- Bootstrap core JavaScript -->
   <script src="/js/custom.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-
+  <script src="gameScroll.js"></script>
 </body>
 
 </html>

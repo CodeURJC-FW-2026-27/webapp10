@@ -41,7 +41,7 @@ async function renderPages(req, res, filter) {
             }
         }
 
-        res.render('index.html', {
+        res.render('loadGames.html', {
             pageGames: pageGames,
             hasPrev: numPage > 1,
             hasNext: numPage < totalPages,
@@ -345,18 +345,20 @@ router.get('/', async (req, res) => {
 
 })
 
-router.get('/search', async (req, res) => {
+router.get('/moreGames', async (req, res) => {
+  const searchedText = (req.query.searched || '').trim();
+  const genreText = (req.query.genre || '').trim();
 
-    let searched = { title: { $regex: req.query.searched, $options: 'i' } };
-    await renderPages(req, res, searched);
+  let filter = {};
+  if (searchedText !== '') {
+    filter.title = { $regex: searchedText, $options: 'i' };
+  }
+  if (genreText !== '') {
+    filter.genre = { $regex: genreText, $options: 'i' };
+  }
 
-})
-
-router.get('/category', async (req, res) => {
-    let searched = { genre: { $regex: req.query.genre, $options: 'i' } };
-    await renderPages(req, res, searched);
-
-})
+  await renderPages(req, res, filter);
+});
 
 router.get('/image', (req, res) => {
 
