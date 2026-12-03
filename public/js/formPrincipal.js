@@ -17,101 +17,228 @@ function createOptions() {
     }
 }
 
-function sendForm(event) {
+async function sendForm(event) {
     event.preventDefault();
+    let correct = await validationsFront(event);
+    if (correct) {
+        validationsBack(event);
+    }
 
+}
+
+async function validationsBack(event) {
+    const formData = new FormData(event.target);
+    const response = await fetch(`/newElement`, {
+        method: "POST",
+        body: formData,
+    });
+    const result = await response.json();
+    let window = result.window;
+    if (window.isError) {
+        Swal.fire({
+            icon: 'error',
+            title: '¡Atención!',
+            html: window.errors.map(error => `<p style="text-align: left;">${error.message}</p>`).join(''),
+            confirmButtonText: 'Aceptar',
+            confirmButtonColor: '#dc3545'
+        });
+    } else {
+        Swal.fire({
+            icon: 'success',
+            title: '¡Correcto!',
+            text: 'Se ha creado correctamente el juego.',
+            showCancelButton: true,
+            cancelButtonText: 'Ver videojuego',
+            confirmButtonText: 'Volver al inicio',
+            buttonsStyling: false,
+            customClass: {
+                confirmButton: 'btn btn-primary mx-2',
+                cancelButton: 'btn btn-success mx-2'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                location.href = '/';
+            } else if (result.dismiss === Swal.DismissReason.cancel) {
+                location.href = window.redirect;
+
+            }
+        });
+    }
+}
+
+async function validationsFront(event) {
+    const form = event.target;
+    let isValid = true;
+
+    const elements = form.querySelectorAll('input, select, textarea');
+
+    const results = await Promise.all(
+        Array.from(elements).map(async element => {
+            if (element.type === 'checkbox')
+                return true;
+
+            await checkDataForm(element);
+
+            return !element.classList.contains('is-invalid');
+        })
+    );
+
+    if (results.includes(false)) {
+        isValid = false;
+    }
+
+    const checkboxGroups = {};
+
+    form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+        if (!checkbox.name) return;
+
+        if (!checkboxGroups[checkbox.name]) {
+            checkboxGroups[checkbox.name] = [];
+        }
+
+        checkboxGroups[checkbox.name].push(checkbox);
+    });
+
+    Object.entries(checkboxGroups).forEach(([name, checkboxes]) => {
+        const selected = checkboxes.some(checkbox => checkbox.checked);
+
+        checkboxes.forEach(checkbox => {
+            if (!selected) {
+                checkbox.classList.add('is-invalid');
+                checkbox.classList.remove('is-valid');
+            } else {
+                checkbox.classList.remove('is-invalid');
+                checkbox.classList.remove('is-valid');
+            }
+        });
+
+        if (!selected) {
+            isValid = false;
+        }
+    });
+
+    return isValid;
+}
+
+function setValid(element) {
+    element.classList.add('is-valid');
+    element.classList.remove('is-invalid');
+}
+
+function setInvalid(element, container, text) {
+    element.classList.add('is-invalid');
+    element.classList.remove('is-valid');
+
+    if (text) {
+        container.textContent = text;
+    }
+}
+
+function checkFormatUrl(element) {
+    if (element.value.trim()) {
+        setValid(element);
+        if (!URL.canParse(element.value)) {
+            let error = document.getElementById("errorLink");
+            setInvalid(element, error, "Debe ser de tipo enlace.");
+        }
+    } else {
+        let error = document.getElementById("errorLink");
+        setInvalid(element, error, "Por favor, rellene el enlace de compra.");
+    }
+}
+
+async function checkFormatTitle(element) {
+    if (!/^[A-Z]/.test(element.value)) {
+        let error = document.getElementById("errorTitle");
+        setInvalid(element, error, "El titulo debe empezar por mayuscula.");
+    } else {
+        const response = await fetch('/existProduct', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                title: element.value
+            })
+        });
+
+        const res = await response.json();;
+        if (res.exist) {
+            let error = document.getElementById("errorTitle");
+            setInvalid(element, error, "El titulo ya existe.");
+        }
+    }
+}
+
+function onChangeCheckbox(id) {
+    const name = document.getElementById(id).name;
+
+    if (!name) return;
+
+    const checkboxes = document.querySelectorAll(
+        `input[type="checkbox"][name="${CSS.escape(name)}"]`
+    );
+
+    const hasSelected = Array.from(checkboxes).some(
+        checkbox => checkbox.checked
+    );
+
+    checkboxes.forEach(checkbox => {
+        checkbox.classList.toggle('is-invalid', !hasSelected);
+        checkbox.classList.remove('is-valid');
+    });
+}
+
+async function fillInputs(element) {
+    if (element.type === "checkbox") {
+        return;
+    } else if (element.type === "file") {
+        if (element.files && element.files.length > 0) {
+            setValid(element);
+        } else {
+            setInvalid(element);
+        }
+    } else if (element.type === "url") {
+        checkFormatUrl(element);
+    } else {
+        if (element.value.trim()) {
+            setValid(element);
+
+            if (element.id === "title") {
+                checkFormatTitle(element);
+            }
+        } else {
+            if (element.id === "title") {
+                let error = document.getElementById("errorTitle");
+                error.textContent = "Por favor, rellene el titulo.";
+            }
+            setInvalid(element);
+        }
+    }
+}
+
+async function checkDataForm(element) {
+    if (element.tagName === "INPUT") {
+        fillInputs(element);
+    } else {
+        if (element.value.trim()) {
+            setValid(element);
+
+            if (element.id === "description" && element.value.length > 500) {
+                let error = document.getElementById("errorDescription");
+                setInvalid(element, error, "El tamaño de la descripción debe ser menor de 500 caracteres.");
+            }
+        } else {
+            let error = document.getElementById("errorDescription");
+            setInvalid(element, error, "Por favor, rellene la descripción.");
+        }
+
+    }
 }
 
 async function onBlurFill(id) {
     let element = document.getElementById(id);
-
-    if (element.tagName === "INPUT") {
-        if (element.type === "checkbox") {
-            if (element.checked) {
-                element.classList.remove('is-invalid');
-            } else {
-                element.classList.add('is-invalid');
-                element.classList.remove('is-valid');
-            }
-        } else if (element.type === "file") {
-            if (input.files && input.files.length > 0) {
-                element.classList.add('is-valid');
-                element.classList.remove('is-invalid');
-            } else {
-                element.classList.add('is-invalid');
-                element.classList.remove('is-valid');
-            }
-        } else if (element.type === "url") {
-            if (element.value.trim()) {
-                element.classList.add('is-valid');
-                element.classList.remove('is-invalid');
-                if (!URL.canParse(element.value)) {
-                    let error = document.getElementById("errorLink");
-                    error.textContent = "Debe ser de tipo enlace.";
-                    element.classList.add('is-invalid');
-                    element.classList.remove('is-valid');
-                }
-            } else {
-                let error = document.getElementById("errorLink");
-                error.textContent = "Por favor, rellene el enlace de compra.";
-                element.classList.remove('is-valid');
-                element.classList.add('is-invalid');
-            }
-        } else {
-            if (element.value.trim()) {
-                element.classList.add('is-valid');
-                element.classList.remove('is-invalid');
-
-                if (element.id === "title") {
-                    if (!/^[A-Z]/.test(element.value)) {
-                        let error = document.getElementById("errorTitle");
-                        error.textContent = "El titulo debe empezar por mayuscula.";
-                        element.classList.remove('is-valid');
-                        element.classList.add('is-invalid');
-                    } else {
-                        const response = await fetch(`/existProduct`, {
-                            method: "POST",
-                            body: {title: element.value},
-                        });
-
-                        const exist = await response.text();
-                        if (exist) {
-                            let error = document.getElementById("errorTitle");
-                            error.textContent = "El titulo ya existe.";
-                            element.classList.remove('is-valid');
-                            element.classList.add('is-invalid');
-                        }
-                    }
-                }
-            } else {
-                if (element.id === "title") {
-                    let error = document.getElementById("errorTitle");
-                    error.textContent = "Por favor, rellene el titulo.";
-                }
-                element.classList.remove('is-valid');
-                element.classList.add('is-invalid');
-            }
-        }
-    } else {
-        if (element.value.trim()) {
-            element.classList.add('is-valid');
-            element.classList.remove('is-invalid');
-
-            if (element.id === "description" && element.value.length > 500) {
-                let error = document.getElementById("errorDescription");
-                error.textContent = "El tamaño de la descripción debe ser menor de 500 caracteres.";
-
-                element.classList.remove('is-valid');
-                element.classList.add('is-invalid');
-            }
-        } else {
-            let error = document.getElementById("errorDescription");
-            error.textContent = "Por favor, rellene la descripción."
-            element.classList.remove('is-valid');
-            element.classList.add('is-invalid');
-        }
-
-    }
+    checkDataForm(element)
 }
 
 

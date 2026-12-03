@@ -104,10 +104,10 @@
                             Título
                           </label>
 
-                          <input type="text" class="form-control" name="title" id="title" placeholder="Título del juego"
-                            required value="{{title}}" onblur="onBlurFill('title')">
-                          <div class="invalid-feedback" id = "errorTitle">
-                            
+                          <input type="text" required class="form-control" name="title" id="title" placeholder="Título del juego"
+                            value="{{title}}" onblur="onBlurFill('title')">
+                          <div class="invalid-feedback" id="errorTitle">
+
                           </div>
 
                         </div>
@@ -120,8 +120,9 @@
                             Desarrollador
                           </label>
 
-                          <input type="text" class="form-control" name="developer" id="developer"
-                            placeholder="Desarrollador del juego" required value="{{developer}}" onblur="onBlurFill('developer')">
+                          <input type="text" required class="form-control" name="developer" id="developer"
+                            placeholder="Desarrollador del juego" value="{{developer}}"
+                            onblur="onBlurFill('developer')">
 
                           <div class="invalid-feedback">
                             Por favor, rellene el desarrollador.
@@ -136,11 +137,12 @@
                             Descripción
                           </label>
 
-                          <textarea class="form-control" rows="5" name="description" id="description"
-                            placeholder="Descripción del juego" required onblur="onBlurFill('description')">{{description}}</textarea>
+                          <textarea class="form-control" required rows="5" name="description" id="description"
+                            placeholder="Descripción del juego"
+                            onblur="onBlurFill('description')">{{description}}</textarea>
 
                           <div class="invalid-feedback" id="errorDescription">
-                            
+
                           </div>
                         </div>
                       </div>
@@ -171,7 +173,8 @@
                               Año de lanzamiento
                             </label>
 
-                            <select id="year" name="year" class="form-select" required value="{{launch_age}}" onblur="onBlurFill('year')">
+                            <select id="year" required  name="year" class="form-select" value="{{launch_age}}"
+                              onblur="onBlurFill('year')">
 
                               <option value="" disabled selected>
                                 Selecciona un año
@@ -180,8 +183,8 @@
                             </select>
 
                             <div class="invalid-feedback">
-                            Por favor, rellene el año.
-                          </div>
+                              Por favor, rellene el año.
+                            </div>
 
                           </div>
 
@@ -193,7 +196,7 @@
                               PEGI
                             </label>
 
-                            <select id="pegi" name="pegi" class="form-select" required onblur="onBlurFill('pegi')">
+                            <select id="pegi" required  name="pegi" class="form-select" onblur="onBlurFill('pegi')">
 
                               <option value="" disabled selected>
                                 Selecciona un PEGI
@@ -226,8 +229,8 @@
                             </select>
 
                             <div class="invalid-feedback">
-                            Por favor, rellene el PEGI.
-                          </div>
+                              Por favor, rellene el PEGI.
+                            </div>
 
                           </div>
 
@@ -251,8 +254,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="action" name="action"
-                                    value="action" {{#genre_object.Accion}}checked{{/genre_object.Accion}}>
+                                  <input class="form-check-input" required type="checkbox" id="action" name="category"
+                                    value="action" {{#genre_object.Accion}}checked{{/genre_object.Accion}}
+                                    onchange="onChangeCheckbox('action')">
                                   <label class="form-check-label" for="action">
 
                                     Acción
@@ -269,8 +273,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="rpg" name="rpg" value="rpg"
-                                    {{#genre_object.RPG}}checked{{/genre_object.RPG}} >
+                                  <input class="form-check-input" required type="checkbox" id="rpg" name="category" value="rpg"
+                                    {{#genre_object.RPG}}checked{{/genre_object.RPG}}
+                                    onchange="onChangeCheckbox('rpg')">
 
                                   <label class="form-check-label" for="rpg">
 
@@ -287,8 +292,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="puzzle" name="puzzle"
-                                    value="puzzle" {{#genre_object.Puzle}}checked{{/genre_object.Puzle}} >
+                                  <input class="form-check-input" type="checkbox" id="puzzle" name="category"
+                                    value="puzzle" {{#genre_object.Puzle}}checked{{/genre_object.Puzle}}
+                                    onchange="onChangeCheckbox('puzzle')">
 
                                   <label class="form-check-label" for="puzzle">
 
@@ -305,8 +311,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="strategy" name="strategy"
-                                    value="strategy" {{#genre_object.Estrategia}}checked{{/genre_object.Estrategia}} >
+                                  <input class="form-check-input" type="checkbox" id="strategy" name="category"
+                                    value="strategy" {{#genre_object.Estrategia}}checked{{/genre_object.Estrategia}}
+                                    onchange="onChangeCheckbox('strategy')">
 
                                   <label class="form-check-label" for="strategy">
 
@@ -323,8 +330,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="shooters" name="shooters"
-                                    value="shooters" {{#genre_object.Disparos}}checked{{/genre_object.Disparos}} >
+                                  <input class="form-check-input" type="checkbox" id="shooters" name="category"
+                                    value="shooters" {{#genre_object.Disparos}}checked{{/genre_object.Disparos}}
+                                    onchange="onChangeCheckbox('shooters')">
 
                                   <label class="form-check-label" for="shooters">
 
@@ -341,8 +349,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="adventure" name="adventure"
-                                    value="adventure" {{#genre_object.Aventura}}checked{{/genre_object.Aventura}} >
+                                  <input class="form-check-input" type="checkbox" id="adventure" name="category"
+                                    value="adventure" {{#genre_object.Aventura}}checked{{/genre_object.Aventura}}
+                                    onchange="onChangeCheckbox('adventure')">
 
                                   <label class="form-check-label" for="adventure">
 
@@ -359,9 +368,10 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="multiplayer" name="multiplayer"
+                                  <input class="form-check-input" type="checkbox" id="multiplayer" name="category"
                                     value="multiplayer"
-                                    {{#genre_object.Multijugador}}checked{{/genre_object.Multijugador}} >
+                                    {{#genre_object.Multijugador}}checked{{/genre_object.Multijugador}}
+                                    onchange="onChangeCheckbox('multiplayer')">
 
                                   <label class="form-check-label" for="multiplayer">
 
@@ -380,8 +390,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="car" name="car" value="car"
-                                    {{#genre_object.Carreras}}checked{{/genre_object.Carreras}} >
+                                  <input class="form-check-input" type="checkbox" id="car" name="category" value="car"
+                                    {{#genre_object.Carreras}}checked{{/genre_object.Carreras}}
+                                    onchange="onChangeCheckbox('car')">
 
                                   <label class="form-check-label" for="car">
 
@@ -399,8 +410,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="terror" name="terror"
-                                    value="terror" {{#genre_object.Terror}}checked{{/genre_object.Terror}} >
+                                  <input class="form-check-input" type="checkbox" id="terror" name="category"
+                                    value="terror" {{#genre_object.Terror}}checked{{/genre_object.Terror}}
+                                    onchange="onChangeCheckbox('terror')">
 
                                   <label class="form-check-label" for="terror">
 
@@ -435,8 +447,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="pc" name="pc" value="pc"
-                                    {{#platform_object.PC}}checked{{/platform_object.PC}} >
+                                  <input class="form-check-input" type="checkbox" id="pc" name="platform" value="pc"
+                                    {{#platform_object.PC}}checked{{/platform_object.PC}}
+                                    onchange="onChangeCheckbox('pc')">
                                   <label class="form-check-label" for="pc">
                                     PC
                                   </label>
@@ -451,8 +464,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="PS4" name="PS4" value="PS4"
-                                    {{#platform_object.PS4}}checked{{/platform_object.PS4}} >
+                                  <input class="form-check-input" type="checkbox" id="PS4" name="platform" value="PS4"
+                                    {{#platform_object.PS4}}checked{{/platform_object.PS4}}
+                                    onchange="onChangeCheckbox('PS4')">
 
                                   <label class="form-check-label" for="PS4">
 
@@ -470,8 +484,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="PS5" name="PS5" value="PS5"
-                                    {{#platform_object.PS5}}checked{{/platform_object.PS5}} >
+                                  <input class="form-check-input" type="checkbox" id="PS5" name="platform" value="PS5"
+                                    {{#platform_object.PS5}}checked{{/platform_object.PS5}}
+                                    onchange="onChangeCheckbox('PS5')">
 
                                   <label class="form-check-label" for="PS5">
 
@@ -489,8 +504,9 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="XBOX" name="XBOX" value="XBOX"
-                                    {{#platform_object.XBOX}}checked{{/platform_object.XBOX}} >
+                                  <input class="form-check-input" type="checkbox" id="XBOX" name="platform" value="XBOX"
+                                    {{#platform_object.XBOX}}checked{{/platform_object.XBOX}}
+                                    onchange="onChangeCheckbox('XBOX')">
 
                                   <label class="form-check-label" for="XBOX">
 
@@ -507,8 +523,10 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="nintendoSwitch"
-                                    name="nintendoSwitch" value="Nintendo Switch" {{#platform_object.NintendoSwitch}}checked{{/platform_object.NintendoSwitch}}>
+                                  <input class="form-check-input" type="checkbox" id="nintendoSwitch" name="platform"
+                                    value="Nintendo Switch"
+                                    {{#platform_object.NintendoSwitch}}checked{{/platform_object.NintendoSwitch}}
+                                    onchange="onChangeCheckbox('nintendoSwitch')">
 
                                   <label class="form-check-label" for="nintendoSwitch">
 
@@ -525,8 +543,10 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="mobilePhone" name="mobilePhone"
-                                    value="Telefono movil" {{#platform_object.TelefonoMovil}}checked{{/platform_object.TelefonoMovil}} >
+                                  <input class="form-check-input" type="checkbox" id="mobilePhone" name="platform"
+                                    value="Telefono movil"
+                                    {{#platform_object.TelefonoMovil}}checked{{/platform_object.TelefonoMovil}}
+                                    onchange="onChangeCheckbox('mobilePhone')">
 
                                   <label class="form-check-label" for="mobilePhone">
 
@@ -552,9 +572,9 @@
                             Enlace de compra
                           </label>
 
-                          <input type="url" class="form-control" name="link" id="link"
-                            placeholder="Enlace de compra del juego" required value="{{link}}" onblur="onBlurFill('link')">
-                          
+                          <input type="url" required class="form-control" name="link" id="link"
+                            placeholder="Enlace de compra del juego" value="{{link}}" onblur="onBlurFill('link')">
+
                           <div class="invalid-feedback" id="errorLink">
                             hola
                           </div>
@@ -586,9 +606,9 @@
                             Carátula del juego
                           </label>
 
-                          <input type="file" class="form-control" {{^edit}}required{{/edit}}  id="cover"
-                            name="cover" accept="image/*" onblur="onBlurFill('cover')" value={{cover}}>
-                          
+                          <input type="file" required class="form-control" {{^edit}}{{/edit}} id="cover" name="cover"
+                            accept="image/*" onblur="onBlurFill('cover')" value={{cover}}>
+
                           <div class="invalid-feedback">
                             Por favor, introduzca una caratula.
                           </div>
@@ -601,8 +621,8 @@
                             Escenas del juego
                           </label>
 
-                          <input type="file" class="form-control" {{^edit}}required{{/edit}}  id="scene"
-                            name="scene" accept="image/*" multiple onblur="onBlurFill('scene')" value={{scene}}>
+                          <input type="file" required class="form-control" {{^edit}}{{/edit}} id="scene" name="scene"
+                            accept="image/*" multiple onblur="onBlurFill('scene')" value={{scene}}>
 
                           <div class="invalid-feedback">
                             Por favor, introduzca una escena.
@@ -671,7 +691,8 @@
 
                         <div class="form-check mb-4 ">
 
-                          <input class="form-check-input" required type="checkbox" id="accept" name="accept" onchange="onBlurFill('accept')">
+                          <input class="form-check-input" required type="checkbox" id="accept" name="accept"
+                            onchange="onChangeCheckbox('accept')">
 
                           <label class="form-check-label" for="accept">
 
@@ -721,6 +742,7 @@
   <!-- Scripts -->
 
   <!-- Bootstrap core JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="/js/custom.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
   <script src="/js/formPrincipal.js"></script>
