@@ -282,7 +282,7 @@ const getErrors = function (req, genre, platform, cover, scenes, edit) {
         });
     }
 
-    if (!req.body.acept) {
+    if (!req.body.accept) {
         errors.push({
             field: "terms",
             message: "Es necesario aceptar los términos y condiciones."
@@ -806,6 +806,15 @@ router.post('/product-details/:id/editgame', upload.fields([
         window: window
     });
 });
+
+router.post('/existProduct', async (req, res) => {
+    let game = await games.getGameByTitle(req.body.title);
+
+    let exist = game === null;
+    res.render('existProduct', {
+        exist: exist
+    })
+})
 
 
 
