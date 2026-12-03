@@ -5,25 +5,44 @@ const params = new URLSearchParams(window.location.search);
 let searched = params.get('searched') || '';
 let genre = params.get('genre') || '';
 
+const spinner = document.getElementById('loadingSpinner');
+function showSpinner() {
+  spinner?.classList.remove('d-none');
+  spinner?.classList.add('d-flex');
+}
+
+function hideSpinner() {
+  spinner?.classList.remove('d-flex');
+  spinner?.classList.add('d-none');
+}
+
 
 async function moreGames() {
   if (firstView) {
     firstView = false;
+    return;
   } else if (isLoading) {
-    isLoading = true;
     return;
   }
+  showSpinner();
+  isLoading = true;
+  try {
+    console.log("Execution");
+    const response = await fetch(`/moreGames?idPage=${nextPage}&searched=${searched}&genre=${genre}`);
+    const loadGames = await response.text();
+    if (!loadGames.trim()) {
+      observer.unobserve(sentinel);
+      return;
+    }
+    let games = document.getElementById('moreGames');
+    console.log(loadGames);
+    games.innerHTML += loadGames;
+    nextPage++;
+  } finally {
+    hideSpinner();
+    isLoading = false;
+  }
 
-  console.log("Execution");
-  
-  const response = await fetch(`/moreGames?idPage=${nextPage}&searched=${searched}&genre=${genre}`);
-  const loadGames = await response.text();
-
-  let games = document.getElementById('moreGames');
-  console.log(loadGames);
-  games.innerHTML += loadGames;
-  nextPage++;
-  isLoading = false;
 };
 
 const options = {

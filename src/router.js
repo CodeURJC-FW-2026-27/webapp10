@@ -12,8 +12,6 @@ games.initDatabase();
 
 async function renderPages(req, res, filter, viewName) {
     let numPage = parseInt(req.query.idPage) || 1;
-    let searched = req.query.searched || '';
-    let genre = req.query.genre || '';
 
     let lm = 6;
 
@@ -38,6 +36,10 @@ async function renderPages(req, res, filter, viewName) {
 
             res.render(viewName, {
                 pageGames: pageGames
+            });
+        } else {
+            res.render(viewName, {
+                pageGames: null
             });
         }
 

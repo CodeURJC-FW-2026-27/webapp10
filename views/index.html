@@ -103,7 +103,7 @@
         </div>
 
         <div class="row chg-tre-box g-4" id="moreGames">
-        {{> loadGames}}
+          {{> loadGames}}
         </div>
 
         <div class="d-flex justify-content-center gap-3 mt-4">
@@ -133,6 +133,13 @@
     </div>
   </div>
 
+  <div id="sentinel"></div>
+  <div id="loadingSpinner" class="d-none justify-content-center my-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+  </div>
+  
   <div id="sentinel"></div>
 
   {{> footer}}
