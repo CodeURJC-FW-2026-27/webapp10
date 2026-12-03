@@ -1,9 +1,16 @@
 let firstView = true;
+let isLoading = false;
 let nextPage = 2;
+const params = new URLSearchParams(window.location.search);
+let searched = params.get('searched') || '';
+let genre = params.get('genre') || '';
+
 
 async function moreGames() {
   if (firstView) {
     firstView = false;
+  } else if (isLoading) {
+    isLoading = true;
     return;
   }
 
@@ -16,6 +23,7 @@ async function moreGames() {
   console.log(loadGames);
   games.innerHTML += loadGames;
   nextPage++;
+  isLoading = false;
 };
 
 const options = {
