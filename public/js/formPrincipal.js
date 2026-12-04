@@ -242,3 +242,76 @@ async function onBlurFill(id) {
 }
 
 
+function showCover() {
+    const contentCover = document.getElementById("showCover");
+    const cover = document.getElementById("cover").files[0];
+
+    if (cover) {
+        const imageUrl = URL.createObjectURL(cover);
+
+        contentCover.innerHTML = `
+            <div class="text-center position-relative d-inline-block">
+                <img src="${imageUrl}"
+                     class="rounded img-fluid"
+                     style="width: 180px; height: 120px; object-fit: cover;">
+
+                <button type="button"
+                    class="btn btn-danger btn-sm rounded-circle position-absolute"
+                    style="top: 5px; right: 5px; width: 25px; height: 25px; padding: 0;"
+                    onclick="removeCover(this)">
+                    &times;
+                </button>
+            </div>
+        `;
+    }
+}
+
+function showScenes() {
+    const scenes = document.getElementById("scene").files;
+    const contentScene = document.getElementById("showScene");
+
+    Array.from(scenes).forEach(photo => {
+        const imageUrl = URL.createObjectURL(photo);
+
+        contentScene.innerHTML += `
+            <div class="text-center position-relative d-inline-block">
+                <img src="${imageUrl}"
+                     class="rounded img-fluid"
+                     style="width: 180px; height: 120px; object-fit: cover;">
+
+                <button type="button"
+                        class="btn btn-danger btn-sm rounded-circle position-absolute"
+                        style="top: 5px; right: 5px; width: 25px; height: 25px; padding: 0;"
+                        onclick="removeScenes(this, '${photo.name}')">
+                    &times;
+                </button>
+            </div>
+        `;
+    });
+}
+
+function removeCover(button) {
+    const cover = document.getElementById("cover");
+    const dt = new DataTransfer();
+
+    cover.files = dt.files;
+
+    button.parentElement.remove();
+    fillInputs(cover);
+}
+
+function removeScenes(button, name) {
+    const scene = document.getElementById("scene");
+    const dt = new DataTransfer();
+
+    Array.from(scene.files).forEach(file => {
+        if (file.name !== name) {
+            dt.items.add(file);
+        }
+    });
+
+    scene.files = dt.files;
+
+    button.parentElement.remove();
+    fillInputs(scene);
+}

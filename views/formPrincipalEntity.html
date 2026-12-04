@@ -607,7 +607,7 @@
                           </label>
 
                           <input type="file" required class="form-control" {{^edit}}{{/edit}} id="cover" name="cover"
-                            accept="image/*" onblur="onBlurFill('cover')" value={{cover}}>
+                            accept="image/*" onblur="" onchange=" onBlurFill('cover'),showCover()" value={{cover}}>
 
                           <div class="invalid-feedback">
                             Por favor, introduzca una caratula.
@@ -622,7 +622,7 @@
                           </label>
 
                           <input type="file" required class="form-control" {{^edit}}{{/edit}} id="scene" name="scene"
-                            accept="image/*" multiple onblur="onBlurFill('scene')" value={{scene}}>
+                            accept="image/*" multiple onchange="onBlurFill('scene'),showScenes()" value={{scene}}>
 
                           <div class="invalid-feedback">
                             Por favor, introduzca una escena.
@@ -630,10 +630,27 @@
 
                         </div>
 
+
+                        <label class="form-label mb-3 d-block text-center" for="scene">
+                          Portada y escenas actuales
+                        </label>
+                        
+
+                        <div class="d-flex flex-wrap gap-3 justify-content-center" id="showScene">
+                          <div class="text-center" id="showCover">
+                            
+                          </div>
+
+                        </div>
+
+
+
+
                         {{#edit}}
                         <label class="form-label mb-3 d-block text-center" for="scene">
                           Portada y escenas actuales
                         </label>
+                        
 
                         <div class="d-flex flex-wrap gap-3 justify-content-center">
                           <div class="text-center">
