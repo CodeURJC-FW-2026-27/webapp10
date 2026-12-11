@@ -26,22 +26,25 @@ async function moreGames() {
   }
   showSpinner();
   isLoading = true;
-  try {
-    console.log("Execution");
-    const response = await fetch(`/moreGames?idPage=${nextPage}&searched=${searched}&genre=${genre}`);
-    const loadGames = await response.text();
-    if (!loadGames.trim()) {
-      observer.unobserve(sentinel);
-      return;
+
+  //setTimeout(async () => {
+    try {
+
+      const response = await fetch(`/moreGames?idPage=${nextPage}&searched=${searched}&genre=${genre}`);
+      const loadGames = await response.text();
+      if (!loadGames.trim()) {
+        observer.unobserve(sentinel);
+        return;
+      }
+      let games = document.getElementById('moreGames');
+
+      games.innerHTML += loadGames;
+      nextPage++;
+    } finally {
+      hideSpinner();
+      isLoading = false;
     }
-    let games = document.getElementById('moreGames');
-    console.log(loadGames);
-    games.innerHTML += loadGames;
-    nextPage++;
-  } finally {
-    hideSpinner();
-    isLoading = false;
-  }
+ // }, 1000); // Timeout for spinner test 
 
 };
 

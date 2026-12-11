@@ -13,16 +13,16 @@ games.initDatabase();
 async function renderPages(req, res, filter, viewName) {
     let numPage = parseInt(req.query.idPage) || 1;
 
-    let lm = 6;
+    let gamesPerPage = 6;
 
     try {
 
         let totalGames = (await games.countWithFilter(filter)) || 1;
-        let totalPages = Math.ceil(totalGames / lm);
+        let totalPages = Math.ceil(totalGames / gamesPerPage);
 
         if (numPage <= totalPages) {
-            let sk = (numPage - 1) * lm;
-            let pageGames = await games.getPageWithFilter(sk, lm, filter);
+            let skipGames = (numPage - 1) * gamesPerPage;
+            let pageGames = await games.getPageWithFilter(skipGames, gamesPerPage, filter);
 
             let iterable = Array.from({ length: totalPages }, (_, index) => {
                 return { number: index + 1, isPage: false };
