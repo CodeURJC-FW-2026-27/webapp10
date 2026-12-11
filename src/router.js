@@ -10,48 +10,38 @@ const router = express.Router();
 
 games.initDatabase();
 
-async function renderPages(req, res, filter) {
+async function renderPages(req, res, filter, viewName) {
     let numPage = parseInt(req.query.idPage) || 1;
-    let searched = req.query.searched || '';
-    let genre = req.query.genre || '';
 
-    let lm = 6;
+    let gamesPerPage = 6;
 
     try {
 
         let totalGames = (await games.countWithFilter(filter)) || 1;
-        let totalPages = Math.ceil(totalGames / lm);
+        let totalPages = Math.ceil(totalGames / gamesPerPage);
 
-        if (numPage > totalPages) {
-            numPage = totalPages;
-        } else if (numPage < 1) {
-            numPage = 1;
-        }
+        if (numPage <= totalPages) {
+            let skipGames = (numPage - 1) * gamesPerPage;
+            let pageGames = await games.getPageWithFilter(skipGames, gamesPerPage, filter);
 
-        let sk = (numPage - 1) * lm;
-        let pageGames = await games.getPageWithFilter(sk, lm, filter);
+            let iterable = Array.from({ length: totalPages }, (_, index) => {
+                return { number: index + 1, isPage: false };
+            });
 
-        let iterable = Array.from({ length: totalPages }, (_, index) => {
-            return { number: index + 1, isPage: false };
-        });
-
-        for (let i of iterable) {
-            if (i.number === numPage) {
-                i.isPage = true;
+            for (let i of iterable) {
+                if (i.number === numPage) {
+                    i.isPage = true;
+                }
             }
-        }
 
-        res.render('index.html', {
-            pageGames: pageGames,
-            hasPrev: numPage > 1,
-            hasNext: numPage < totalPages,
-            prevPage: numPage - 1,
-            nextPage: numPage + 1,
-            iterable: iterable,
-            numPage: numPage,
-            searched: searched,
-            genre: genre
-        });
+            res.render(viewName, {
+                pageGames: pageGames
+            });
+        } else {
+            res.render(viewName, {
+                pageGames: null
+            });
+        }
 
     } catch (error) {
         console.log(error);
@@ -68,6 +58,8 @@ async function renderPages(req, res, filter) {
             window: window
         });
     }
+
+
 }
 
 const ScoreArray = function (num) {
@@ -338,24 +330,35 @@ const getProduct = async function (req, res) {
 
 // main page
 router.get('/', async (req, res) => {
+    const searchedText = (req.query.searched || '').trim();
+    const genreText = (req.query.genre || '').trim();
+    const viewName = "index.html";
+    let filter = {};
+    if (searchedText !== '') {
+        filter.title = { $regex: searchedText, $options: 'i' };
+    }
+    if (genreText !== '') {
+        filter.genre = { $regex: genreText, $options: 'i' };
+    }
 
-    let emptyObject = {};
-    await renderPages(req, res, emptyObject);
-
-})
-
-router.get('/search', async (req, res) => {
-
-    let searched = { title: { $regex: req.query.searched, $options: 'i' } };
-    await renderPages(req, res, searched);
-
-})
-
-router.get('/category', async (req, res) => {
-    let searched = { genre: { $regex: req.query.genre, $options: 'i' } };
-    await renderPages(req, res, searched);
+    await renderPages(req, res, filter, viewName);
 
 })
+
+router.get('/moreGames', async (req, res) => {
+    const searchedText = (req.query.searched || '').trim();
+    const genreText = (req.query.genre || '').trim();
+    const viewName = "loadGames.html";
+    let filter = {};
+    if (searchedText !== '') {
+        filter.title = { $regex: searchedText, $options: 'i' };
+    }
+    if (genreText !== '') {
+        filter.genre = { $regex: genreText, $options: 'i' };
+    }
+
+    await renderPages(req, res, filter, viewName);
+});
 
 router.get('/image', (req, res) => {
 
