@@ -316,14 +316,27 @@ router.get('/image', (req, res) => {
 });
 
 // create main entity
-router.get('/formPrincipalEntity', (req, res) => {
-    res.render('formPrincipalEntity.html', {
-        action: '/newElement'
+router.get('/formCreateGame', (req, res) => {
+    res.render('formCreateGame.html', {
+        action: '/newGame'
     });
 });
 
+function createWindowObject(isError,header,title,message,gErrors,redirection,buttonText){
+    let window = {
+            isError: isError,
+            header: header,
+            title: title,
+            message: message,
+            errors: gErrors,
+            redirect: redirection,
+            buttonText: buttonText
+        }
+    return window;
+}
+
 // create main entity
-router.post('/newElement', upload.fields([
+router.post('/newGame', upload.fields([
 
     { name: 'cover', maxCount: MAX_COVER },
     { name: 'scene', maxCount: MAX_SCENE },
@@ -347,15 +360,8 @@ router.post('/newElement', upload.fields([
     let gErrors = await getErrors(req, genre, platform, cover, scenes, false);
 
     if (gErrors.length > 0) {
-        let window = {
-            isError: true,
-            header: "Error",
-            title: "¡Vaya! Hay algunos errores",
-            message: "No hemos podido registrar tu videojuego. Parece que algunos datos del formulario no se han rellenado correctamente.",
-            errors: gErrors,
-            redirect: "/formPrincipalEntity",
-            buttonText: "Volver al formulario"
-        }
+        let message = "No hemos podido registrar tu videojuego. Parece que algunos datos del formulario no se han rellenado correctamente";
+        let window = createWindowObject(true,"Error","¡Vaya! Hay algunos errores",message,gErrors,"/formCreateGame","Volver al formulario");
         return res.json({
             window: window
         });
@@ -375,16 +381,9 @@ router.post('/newElement', upload.fields([
 
         await games.addGame(game);
 
+        let message = "Se ha guardado correctamente el juego en el sistema";
+        let window = createWindowObject(false,"Nuevo juego","Juego guardado",message,null,"/product-details/" + game._id,"Ver detalles del producto");
 
-        let window = {
-            isError: false,
-            header: "Nuevo juego",
-            title: "Juego guardado",
-            message: "Se ha guardado correctamente el juego en el sistema",
-            errors: null,
-            redirect: "/product-details/" + game._id,
-            buttonText: "Ver detalles del producto"
-        }
         return res.json({
             window: window
         });
@@ -592,7 +591,7 @@ router.get('/product-details/:id/editgame', async (req, res) => {
     });
 
 
-    res.render('formPrincipalEntity.html', {
+    res.render('formCreateGame.html', {
         ...game,
         edit: true
     });

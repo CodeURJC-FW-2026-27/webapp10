@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
-    createOptions();
+    createOptionsYear();
 });
 
-function createOptions() {
+function createOptionsYear() {
     const selectYear = document.getElementById("year");
 
     const launchAge = "{{launch_age}}";
@@ -17,52 +17,122 @@ function createOptions() {
     }
 }
 
-async function sendForm(event) {
+async function sendFormNewGame(event) {
     event.preventDefault();
-    let correct = await validationsFront(event);
-    if (correct) {
-        validationsBack(event);
-    }
 
+    // Show spinner
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.remove('d-none');
+
+    // Dishable send
+    const btnSave = document.getElementById('btnSave');
+    btnSave.disabled = true;
+    
+    try {
+        // Validations front
+        let correct = await validationsFront(event);
+
+        if (correct) {
+            //Validations back
+            await validationsBack(event);
+        }
+
+    } catch (error) {
+        console.error('Error al procesar el formulario:', error);
+
+    } finally {
+        // Dishable spinner
+        overlay.classList.add('d-none');
+
+        // Enable nuevamente
+        btnSave.disabled = false;
+    }
+}
+
+function showModalOnCreateGameSuccessful(window) {
+    const modal = new bootstrap.Modal(document.getElementById('modalNotification'));
+
+    const title = document.querySelector('#modalNotification .modal-title');
+    title.innerHTML = window.title;
+    const body = document.querySelector('#modalNotification .modal-body');
+    body.innerHTML = window.message;
+
+    const footer = document.querySelector('#modalNotification .modal-footer');
+
+    footer.innerHTML = '';
+
+    const showGame = document.createElement('button');
+    showGame.type = 'button';
+    showGame.className = 'btn btn-success';
+    showGame.id = 'showGame';
+    showGame.textContent = 'Ver videojuego';
+
+    showGame.addEventListener('click', () => {
+        location.href = window.redirect;
+    });
+
+    footer.appendChild(showGame);
+
+    const goHome = document.createElement('button');
+    goHome.type = 'button';
+    goHome.className = 'btn btn-primary';
+    goHome.id = 'goHome';
+    goHome.textContent = 'Volver al inicio';
+
+    goHome.addEventListener('click', () => {
+        location.href = '/';
+    });
+
+    footer.appendChild(goHome);
+
+    modal.show();
+}
+
+function showModalErrorsInBack(window) {
+    const modal = new bootstrap.Modal(document.getElementById('modalNotification'));
+
+    const title = document.querySelector('#modalNotification .modal-title');
+    title.innerHTML = window.title;
+    const body = document.querySelector('#modalNotification .modal-body');
+    body.innerHTML = `
+    ${window.message}:
+    <ul style="text-align: left; list-style-type: disc; padding-left: 25px;">
+        ${window.errors.map(error => `
+            <li>
+                <p>${error.message}</p>
+            </li>
+        `).join('')}
+    </ul>
+    `;
+
+    const footer = document.querySelector('#modalNotification .modal-footer');
+
+    footer.innerHTML = '';
+
+    const closeModal = document.createElement('button');
+    closeModal.type = 'button';
+    closeModal.className = 'btn btn-primary';
+    closeModal.id = 'accept';
+    closeModal.textContent = 'Aceptar';
+    closeModal.setAttribute('data-bs-dismiss', 'modal');
+
+    footer.appendChild(closeModal);
+
+    modal.show();
 }
 
 async function validationsBack(event) {
     const formData = new FormData(event.target);
-    const response = await fetch(`/newElement`, {
+    const response = await fetch(`/newGame`, {
         method: "POST",
         body: formData,
     });
     const result = await response.json();
     let window = result.window;
     if (window.isError) {
-        Swal.fire({
-            icon: 'error',
-            title: '¡Atención!',
-            html: window.errors.map(error => `<p style="text-align: left;">${error.message}</p>`).join(''),
-            confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#dc3545'
-        });
+        showModalErrorsInBack(window);
     } else {
-        Swal.fire({
-            icon: 'success',
-            title: '¡Correcto!',
-            text: 'Se ha creado correctamente el juego.',
-            showCancelButton: true,
-            cancelButtonText: 'Ver videojuego',
-            confirmButtonText: 'Volver al inicio',
-            buttonsStyling: false,
-            customClass: {
-                confirmButton: 'btn btn-primary mx-2',
-                cancelButton: 'btn btn-success mx-2'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                location.href = '/';
-            } else if (result.dismiss === Swal.DismissReason.cancel) {
-                location.href = window.redirect;
-
-            }
-        });
+        showModalOnCreateGameSuccessful(window);
     }
 }
 
@@ -77,7 +147,7 @@ async function validationsFront(event) {
             if (element.type === 'checkbox')
                 return true;
 
-            await checkDataForm(element);
+            await checkDescriptionForm(element);
 
             return !element.classList.contains('is-invalid');
         })
@@ -217,7 +287,7 @@ async function fillInputs(element) {
     }
 }
 
-async function checkDataForm(element) {
+async function checkDescriptionForm(element) {
     if (element.tagName === "INPUT") {
         fillInputs(element);
     } else {
@@ -238,7 +308,7 @@ async function checkDataForm(element) {
 
 async function onBlurFill(id) {
     let element = document.getElementById(id);
-    checkDataForm(element)
+    checkDescriptionForm(element)
 }
 
 
