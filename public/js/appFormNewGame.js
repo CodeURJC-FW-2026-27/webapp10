@@ -37,9 +37,6 @@ async function sendFormNewGame(event) {
             await validationsBack(event);
         }
 
-    } catch (error) {
-        console.error('Error al procesar el formulario:', error);
-
     } finally {
         // Dishable spinner
         overlay.classList.add('d-none');
