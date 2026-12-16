@@ -288,8 +288,7 @@ function showCover() {
 function showScenes() {
     const scenes = document.getElementById("scene").files;
     const contentScene = document.getElementById("showScene");
-
-     contentScene.innerHTML = "";
+    contentScene.innerHTML = "";
 
     Array.from(scenes).forEach(photo => {
         const imageUrl = URL.createObjectURL(photo);
