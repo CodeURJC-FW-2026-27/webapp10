@@ -32,10 +32,10 @@ async function sendFormNewGame(event) {
         // Validations front
         let correct = await validationsFront(event);
 
-        if (correct) {
+        //if (correct) {
             //Validations back
             await validationsBack(event);
-        }
+        //}
 
     } finally {
         // Dishable spinner
