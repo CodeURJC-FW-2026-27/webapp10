@@ -206,6 +206,11 @@ const getErrors = async function (req, genre, platform, cover, scenes, edit) {
             field: "link",
             message: "Debes introducir el link de compra."
         });
+    } else if (!URL.canParse(req.body.link)) {
+        errors.push({
+            field: "link",
+            message: "El enlace de compra debe ser de tipo enlace."
+        });
     }
 
     if (cover === null && !edit) {
@@ -322,20 +327,20 @@ router.get('/formCreateGame', (req, res) => {
     });
 });
 
-function createWindowObject(res,isError,header,title,message,gErrors,redirection,buttonText){
+function createWindowObject(res, isError, header, title, message, gErrors, redirection, buttonText) {
     let window = {
-            isError: isError,
-            header: header,
-            title: title,
-            message: message,
-            errors: gErrors,
-            redirect: redirection,
-            buttonText: buttonText
-        }
+        isError: isError,
+        header: header,
+        title: title,
+        message: message,
+        errors: gErrors,
+        redirect: redirection,
+        buttonText: buttonText
+    }
 
     return res.json({
-            window: window
-        });
+        window: window
+    });
 }
 
 // create main entity
@@ -364,7 +369,7 @@ router.post('/newGame', upload.fields([
 
     if (gErrors.length > 0) {
         let message = "No hemos podido registrar tu videojuego. Parece que algunos datos del formulario no se han rellenado correctamente";
-        createWindowObject(res,true,"Error","¡Vaya! Hay algunos errores",message,gErrors,"/formCreateGame","Volver al formulario");
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, gErrors, "/formCreateGame", "Volver al formulario");
     } else {
         let game = {
             title: req.body.title,
@@ -382,7 +387,7 @@ router.post('/newGame', upload.fields([
         await games.addGame(game);
 
         let message = "Se ha guardado correctamente el juego en el sistema";
-        createWindowObject(res,false,"Nuevo juego","Juego guardado",message,null,"/product-details/" + game._id,"Ver detalles del producto");
+        createWindowObject(res, false, "Nuevo juego", "Juego guardado", message, null, "/product-details/" + game._id, "Ver detalles del producto");
     }
 
 })
