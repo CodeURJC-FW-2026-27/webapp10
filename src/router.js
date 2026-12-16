@@ -322,7 +322,7 @@ router.get('/formCreateGame', (req, res) => {
     });
 });
 
-function createWindowObject(isError,header,title,message,gErrors,redirection,buttonText){
+function createWindowObject(res,isError,header,title,message,gErrors,redirection,buttonText){
     let window = {
             isError: isError,
             header: header,
@@ -332,7 +332,10 @@ function createWindowObject(isError,header,title,message,gErrors,redirection,but
             redirect: redirection,
             buttonText: buttonText
         }
-    return window;
+
+    return res.json({
+            window: window
+        });
 }
 
 // create main entity
@@ -361,10 +364,7 @@ router.post('/newGame', upload.fields([
 
     if (gErrors.length > 0) {
         let message = "No hemos podido registrar tu videojuego. Parece que algunos datos del formulario no se han rellenado correctamente";
-        let window = createWindowObject(true,"Error","¡Vaya! Hay algunos errores",message,gErrors,"/formCreateGame","Volver al formulario");
-        return res.json({
-            window: window
-        });
+        createWindowObject(res,true,"Error","¡Vaya! Hay algunos errores",message,gErrors,"/formCreateGame","Volver al formulario");
     } else {
         let game = {
             title: req.body.title,
@@ -382,11 +382,7 @@ router.post('/newGame', upload.fields([
         await games.addGame(game);
 
         let message = "Se ha guardado correctamente el juego en el sistema";
-        let window = createWindowObject(false,"Nuevo juego","Juego guardado",message,null,"/product-details/" + game._id,"Ver detalles del producto");
-
-        return res.json({
-            window: window
-        });
+        createWindowObject(res,false,"Nuevo juego","Juego guardado",message,null,"/product-details/" + game._id,"Ver detalles del producto");
     }
 
 })
