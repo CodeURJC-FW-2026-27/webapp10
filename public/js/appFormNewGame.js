@@ -288,10 +288,12 @@ function showCover() {
 function showScenes() {
     const scenes = document.getElementById("scene").files;
     const contentScene = document.getElementById("showScene");
+    contentScene.innerHTML = "";
 
     Array.from(scenes).forEach(photo => {
         const imageUrl = URL.createObjectURL(photo);
 
+        
         contentScene.innerHTML += `
             <div class="text-center position-relative d-inline-block">
                 <img src="${imageUrl}"
