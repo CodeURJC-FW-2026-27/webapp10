@@ -600,8 +600,6 @@ router.get('/product-details/:id/editgame', async (req, res) => {
     });
 });
 
-
-
 router.post('/product-details/:id/editgame', upload.fields([
     { name: 'cover', maxCount: MAX_COVER },
     { name: 'scene', maxCount: MAX_SCENE },

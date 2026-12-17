@@ -4,20 +4,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function createOptionsYear() {
     const selectYear = document.getElementById("year");
-
-    const launchAge = "{{launch_age}}";
+    const launchAge = document.getElementById("year").dataset.launchAge; //we recover the data year
     for (let year = 2026; year >= 1950; year--) {
         const option = document.createElement("option");
         option.value = year;
         option.textContent = year;
-        if (String(year) === String(launchAge)) {
-            option.selected = true;
-        }
         selectYear.appendChild(option);
     }
+    
+    selectYear.value = launchAge;
 }
-
-async function sendFormNewGame(event) {
+async function sendFormNewGame(event, edit) { // This function is called when the form is submitted
     event.preventDefault();
 
     // Show spinner
@@ -34,7 +31,7 @@ async function sendFormNewGame(event) {
 
         //if (correct) {
             //Validations back
-            await validationsBack(event);
+            await validationsBack(event, edit);
         //}
 
     } finally {
@@ -335,4 +332,46 @@ function removeScenes(button, name) {
 
     button.parentElement.remove();
     fillInputs(scene);
+}
+
+async function deleteGame(id) {
+
+    const response = await fetch(`/product-details/${id}/deletegame`, {
+
+      method: "POST"
+
+    })
+
+    const result = await response.json();
+
+    if (result.success) {
+
+      window.location.href = result.redirect;
+
+    } else {
+
+      showModalErrorsInBack(result.window);
+
+    }
+
+  }
+
+async function editGame(id) {
+
+    const response = await fetch(`/product-details/${id}/editgame`, {
+
+      method: "GET"
+    })
+
+    const result = await response.json();
+
+    if (result.success) {
+
+        window.location.href = result.redirect
+
+    } else {
+
+        showModalErrorsInBack(result.window);
+
+}
 }

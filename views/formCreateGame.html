@@ -94,7 +94,7 @@
 
     <div class="container">
 
-      <form class="needs-validation" onsubmit="sendFormNewGame(event)" novalidate>
+      <form class="needs-validation" onsubmit="sendFormNewGame(event, '{{#edit}}true{{/edit}}')" novalidate>
 
         <div class="row justify-content-center">
 
@@ -193,8 +193,11 @@
                               Año de lanzamiento
                             </label>
 
-                            <select id="year" required name="year" class="form-select" value="{{launch_age}}"
-                              onblur="onBlurFill('year')">
+                            <select id="year"
+                            required name="year"
+                            class="form-select"
+                            data-launch-age="{{launch_age}}"
+                            onblur="onBlurFill('year')"> //data-launch-age saves the launch year
 
                               <option value="" disabled selected>
                                 Selecciona un año
@@ -411,7 +414,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="car" name="category" value="car"
-                                    {{#genre_object.Carreras}}checked{{/genre_object.Carreras}}
+                                    {{#genre_object.Coches}}checked{{/genre_object.Coches}}
                                     onchange="onChangeCheckbox('car')">
 
                                   <label class="form-check-label" for="car">

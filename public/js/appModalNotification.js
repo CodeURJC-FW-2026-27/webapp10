@@ -31,8 +31,24 @@ function showModalErrorsInBack(window) {
     modal.show();
 }
 
-async function validationsBack(event) {
+async function validationsBack(event, edit) {
     const formData = new FormData(event.target);
+    if (edit) {
+
+    const response = await fetch(`/editGame`, {
+        method: "POST",
+        body: formData,
+    });
+    const result = await response.json();
+    let window = result.window;
+    if (window.isError) {
+        showModalErrorsInBack(window);
+    }
+        else {
+           window.redirect; 
+        }
+    } else {
+
     const response = await fetch(`/newGame`, {
         method: "POST",
         body: formData,
@@ -44,6 +60,7 @@ async function validationsBack(event) {
     } else {
         showModalOnCreateGameSuccessful(window);
     }
+}
 }
 
 function showConfirmationMessage(id) {
@@ -96,8 +113,5 @@ function showConfirmationMessage(id) {
 cancelButton.addEventListener('click', () => {
         modal.hide();
     });
-
-    // Terminar de hacer que la función devuelva un valor booleano según la elección del usuario
-
 
         }
