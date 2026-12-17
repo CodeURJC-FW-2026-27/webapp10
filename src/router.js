@@ -327,7 +327,7 @@ router.get('/formCreateGame', (req, res) => {
     });
 });
 
-function createWindowObject(res, isError, header, title, message, gErrors, redirection, buttonText) {
+function createWindowObject(res, isError, header, title, message, gErrors = [], redirection, buttonText) {
     let window = {
         isError: isError,
         header: header,
@@ -526,37 +526,39 @@ router.post('/review/:review/delete', async (req, res) => {
 })
 
 router.post('/product-details/:id/deletegame', async (req, res) => {
+
     let game = await games.getGame(req.params.id);
 
-    let result = await games.deleteGame(req.params.id);
+    if (!game) {
+        let message = "El juego no existe.";
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, [], "/product-details", "Volver al formulario");
 
-    if (result != null) {
+    } else {
 
-        unlink('./uploads/' + game.cover, err => {
-            if (err) console.error(err);
-        });
+        let result = await games.deleteGame(req.params.id);
 
-        for (let scene of game.scene) {
-            unlink('./uploads/' + scene, err => {
+        if (result != null) {
+
+            unlink('./uploads/' + game.cover, err => {
                 if (err) console.error(err);
             });
+
+            for (let scene of game.scene) {
+                unlink('./uploads/' + scene, err => {
+                    if (err) console.error(err);
+                });
+            }
+
         }
+
+        res.json({
+            redirect: "/",
+            success: true
+        })
+
     }
-
-    await games.deleteGame(req.params.id);
-
-
-    let window = {
-        isError: false,
-        header: "Juego borrado",
-        title: "Juego eliminado",
-        message: "Se ha eliminado correctamente el juego en el sistema",
-        errors: null,
-    }
-    res.render('window.html', {
-        window: window
-    })
-})
+}
+)
 
 // Edit product
 router.get('/product-details/:id/editgame', async (req, res) => {
