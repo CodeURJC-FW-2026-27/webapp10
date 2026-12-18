@@ -35,7 +35,7 @@ async function validationsBack(event, edit) {
     const formData = new FormData(event.target);
     if (edit) {
 
-    const response = await fetch(`/editGame`, {
+    const response = await fetch(`/product-details/:id/editgame`, {
         method: "POST",
         body: formData,
     });

@@ -17,6 +17,8 @@
   <!-- Additional CSS Files -->
   <link rel="stylesheet" href="/css/templatemo-lugx-gaming.css">
 
+  
+
 </head>
 
 <body>
@@ -94,7 +96,7 @@
 
     <div class="container">
 
-      <form class="needs-validation" onsubmit="sendFormNewGame(event, '{{#edit}}true{{/edit}}')" novalidate>
+      <form class="needs-validation" data-id="{{id}}" id="formGame" onsubmit="sendFormNewGame(event, '{{#edit}}true{{/edit}}')" novalidate>
 
         <div class="row justify-content-center">
 
@@ -668,42 +670,6 @@
                           </div>
 
                         </div>
-
-
-
-
-                        {{#edit}}
-                        <label class="form-label mb-3 d-block text-center" for="scene">
-                          Portada y escenas actuales
-                        </label>
-
-
-                        <div class="d-flex flex-wrap gap-3 justify-content-center">
-                          <div class="text-center">
-                            <img src="/image?filename={{cover}}" class="rounded img-fluid"
-                              style="width: 180px; height: 120px; object-fit: cover;">
-                          </div>
-                          {{#scene}}
-                          <div class="text-center">
-                            <img src="/image?filename={{.}}" class="rounded img-fluid"
-                              style="width: 180px; height: 120px; object-fit: cover;">
-
-                            <div class="mt-2">
-                              <div class="form-check d-flex justify-content-center align-items-center gap-2">
-                                <input type="checkbox" class="form-check-input m-0" name="removeScene" value="{{.}}">
-                                <label class="form-check-label">
-                                  Quitar imagen
-                                </label>
-                              </div>
-                            </div>
-                          </div>
-                          {{/scene}}
-                        </div>
-                        {{/edit}}
-
-
-
-
 
                       </div>
                     </div>

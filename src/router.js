@@ -565,8 +565,9 @@ router.get('/product-details/:id/editgame', async (req, res) => {
 
     let id = req.params.id;
 
-
     let game = await games.getGame(id);
+
+    game.id = id;
 
     if (game && game.launch_age) {
         game[`eq_${game.launch_age}`] = true;
@@ -575,7 +576,6 @@ router.get('/product-details/:id/editgame', async (req, res) => {
     if (game && game.PEGI) {
         game[`eq_${game.PEGI}`] = true;
     }
-
 
     game.genre_object = {}
 
@@ -593,20 +593,40 @@ router.get('/product-details/:id/editgame', async (req, res) => {
 
     });
 
+    //game.cover = game.cover || null;
+    //game.scenes = game.scene || [];
 
     res.render('formCreateGame.html', {
         ...game,
-        edit: true
+        edit: true,
     });
 });
 
-router.post('/product-details/:id/editgame', upload.fields([
+router.get('/loadImages/:id', async (req, res) => {
+
+let id = req.params.id;
+
+ let game = await games.getGame(id);
+
+let image = {}
+
+image.cover = game.cover || null;
+image.scenes = game.scene || [];
+
+res.json(image);
+
+})
+
+router.post('/product-details/:id/editgame', upload.fields([ //send
     { name: 'cover', maxCount: MAX_COVER },
     { name: 'scene', maxCount: MAX_SCENE },
 ]), async (req, res) => {
 
-    let genre = getGenre(req);
-    let platform = getPlatform(req);
+
+    let genre = req.body.genre;
+    console.log(genre)
+    let platform = req.body.platform
+    console.log(platform)
 
     let cover = null;
     let scenes = [];

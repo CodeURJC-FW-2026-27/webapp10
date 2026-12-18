@@ -1,5 +1,8 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     createOptionsYear();
+    await loadImages()
+      showCover();
+      showScenes();
 });
 
 function createOptionsYear() {
@@ -264,7 +267,6 @@ function showCover() {
 
     if (cover) {
         const imageUrl = URL.createObjectURL(cover);
-
         contentCover.innerHTML = `
             <div class="text-center position-relative d-inline-block">
                 <img src="${imageUrl}"
@@ -310,9 +312,9 @@ function showScenes() {
 
 function removeCover(button) {
     const cover = document.getElementById("cover");
-    const dt = new DataTransfer();
+    const dtCover = new DataTransfer();
 
-    cover.files = dt.files;
+    cover.files = dtCover.files;
 
     button.parentElement.remove();
     fillInputs(cover);
@@ -320,15 +322,15 @@ function removeCover(button) {
 
 function removeScenes(button, name) {
     const scene = document.getElementById("scene");
-    const dt = new DataTransfer();
+    const dtCover = new DataTransfer();
 
     Array.from(scene.files).forEach(file => {
         if (file.name !== name) {
-            dt.items.add(file);
+            dtCover.items.add(file);
         }
     });
 
-    scene.files = dt.files;
+    scene.files = dtCover.files;
 
     button.parentElement.remove();
     fillInputs(scene);
@@ -356,22 +358,43 @@ async function deleteGame(id) {
 
   }
 
-async function editGame(id) {
+async function loadImages() {
+  const id = document.getElementById("formGame").dataset.id;
+  const response = await fetch(`/loadImages/${id}`);
 
-    const response = await fetch(`/product-details/${id}/editgame`, {
+  const result = await response.json();
+  const cover = document.getElementById("cover");
+  const scenes = document.getElementById("scene");
 
-      method: "GET"
-    })
+  const imgResponseCover = await fetch(`/image?filename=${encodeURIComponent(result.cover)}`);
 
-    const result = await response.json();
+  const blob = await imgResponseCover.blob();
 
-    if (result.success) {
+  const file = new File([blob], result.cover || "cover.webp", {
+    type: blob.type || "image/webp",
+  });
 
-        window.location.href = result.redirect
+  const dtCover = new DataTransfer();
+  dtCover.items.add(file);
+  cover.files = dtCover.files;
 
-    } else {
+    const dtScenes = new DataTransfer();
 
-        showModalErrorsInBack(result.window);
+    for (let i = 0; i < result.scenes.length; i++) {
+      const filename = result.scenes[i];
+      const res = await fetch(
+        `/image?filename=${encodeURIComponent(filename)}`
+      );
 
+      const blobScene = await res.blob();
+      const fileScene = new File([blobScene], filename || `scene_${i + 1}.webp`, {
+        type: blobScene.type || "image/webp",
+      });
+
+      dtScenes.items.add(fileScene);
+    }
+
+    scenes.files = dtScenes.files;
+  
 }
-}
+
