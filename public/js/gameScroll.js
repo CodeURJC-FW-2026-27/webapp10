@@ -28,23 +28,24 @@ async function moreGames() {
   isLoading = true;
 
   //setTimeout(async () => {
-    try {
+  try {
 
-      const response = await fetch(`/moreGames?idPage=${nextPage}&searched=${searched}&genre=${genre}`);
-      const loadGames = await response.text();
-      if (!loadGames.trim()) {
-        observer.unobserve(sentinel);
-        return;
-      }
-      let games = document.getElementById('moreGames');
-
-      games.innerHTML += loadGames;
-      nextPage++;
-    } finally {
-      hideSpinner();
-      isLoading = false;
+    const response = await fetch(`/moreGames?idPage=${nextPage}&searched=${searched}&genre=${genre}`);
+    const loadGames = await response.text();
+    
+    if (!loadGames.trim()) {
+      observer.unobserve(sentinel);
+      return;
     }
- // }, 1000); // Timeout for spinner test 
+    let games = document.getElementById('moreGames');
+
+    games.innerHTML += loadGames;
+    nextPage++;
+  } finally {
+    hideSpinner();
+    isLoading = false;
+  }
+  // }, 1000); // Timeout for spinner test 
 
 };
 

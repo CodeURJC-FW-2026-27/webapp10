@@ -54,13 +54,29 @@ async function renderPages(req, res, filter, viewName) {
             redirect: "/",
             buttonText: "Volver a la pagina principal"
         }
-        return res.render('window.html', {
+        return res.render('modalNotifications.html', {
             window: window
         });
     }
 
 
 }
+
+async function callRenderPagesViewName(req, res, viewName) {
+    const searchedText = (req.query.searched || '').trim();
+    const genreText = (req.query.genre || '').trim();
+    let filter = {};
+    if (searchedText !== '') {
+        filter.title = { $regex: searchedText, $options: 'i' };
+    }
+    if (genreText !== '') {
+        filter.genre = { $regex: genreText, $options: 'i' };
+    }
+
+    await renderPages(req, res, filter, viewName);
+}
+
+
 
 const ScoreArray = function (num) {
     let array = [];
@@ -278,38 +294,13 @@ const getProduct = async function (req, res) {
 
 
 
-
-
 // main page
 router.get('/', async (req, res) => {
-    const searchedText = (req.query.searched || '').trim();
-    const genreText = (req.query.genre || '').trim();
-    const viewName = "index.html";
-    let filter = {};
-    if (searchedText !== '') {
-        filter.title = { $regex: searchedText, $options: 'i' };
-    }
-    if (genreText !== '') {
-        filter.genre = { $regex: genreText, $options: 'i' };
-    }
-
-    await renderPages(req, res, filter, viewName);
-
+    await callRenderPagesViewName(req, res, "index.html");
 })
 
 router.get('/moreGames', async (req, res) => {
-    const searchedText = (req.query.searched || '').trim();
-    const genreText = (req.query.genre || '').trim();
-    const viewName = "loadGames.html";
-    let filter = {};
-    if (searchedText !== '') {
-        filter.title = { $regex: searchedText, $options: 'i' };
-    }
-    if (genreText !== '') {
-        filter.genre = { $regex: genreText, $options: 'i' };
-    }
-
-    await renderPages(req, res, filter, viewName);
+    await callRenderPagesViewName(req, res, "loadGames.html");
 });
 
 router.get('/image', (req, res) => {
