@@ -24,24 +24,25 @@ async function sendFormNewGame(event, edit) { // This function is called when th
     const overlay = document.getElementById('loadingOverlay');
     overlay.classList.remove('d-none');
 
-    // Dishable send
+    // Disable send
     const btnSave = document.getElementById('btnSave');
     btnSave.disabled = true;
     
     try {
         // Validations front
-        let correct = await validationsFront(event);
+        let correct = await validationsFront(event, edit);
 
         //if (correct) {
             //Validations back
-            await validationsBack(event, edit);
+            const id = document.getElementById("formGame").dataset.id;
+            await validationsBack(event, edit, id);
         //}
 
     } finally {
         // Dishable spinner
         overlay.classList.add('d-none');
 
-        // Enable nuevamente
+        // Enable again
         btnSave.disabled = false;
     }
 }
@@ -85,7 +86,7 @@ function showModalOnCreateGameSuccessful(window) {
     modal.show();
 }
 
-async function validationsFront(event) {
+async function validationsFront(event, edit) {
     const form = event.target;
     let isValid = true;
 
@@ -96,7 +97,7 @@ async function validationsFront(event) {
             if (element.type === 'checkbox')
                 return true;
 
-            await fillInputs(element);
+            await fillInputs(element, edit);
 
             return !element.classList.contains('is-invalid');
         })
@@ -166,7 +167,7 @@ function checkFormatUrl(element) {
     }
 }
 
-async function checkFormatTitle(element) {
+async function checkFormatTitle(element, edit) {
     if (!/^[A-Z]/.test(element.value)) {
         let error = document.getElementById("errorTitle");
         setInvalid(element, error, "El titulo debe empezar por mayuscula.");
@@ -182,7 +183,7 @@ async function checkFormatTitle(element) {
         });
 
         const res = await response.json();;
-        if (res.exist) {
+        if (res.exist && !edit) {
             let error = document.getElementById("errorTitle");
             setInvalid(element, error, "El titulo ya existe.");
         }
@@ -208,7 +209,7 @@ function onChangeCheckbox(id) {
     });
 }
 
-async function fillInputs(element) {
+async function fillInputs(element, edit) {
     if (element.type === "checkbox") {
         return;
     } else if (element.type === "file") {
@@ -224,7 +225,7 @@ async function fillInputs(element) {
             setValid(element);
 
             if (element.id === "title") {
-                await checkFormatTitle(element);
+                await checkFormatTitle(element, edit);
             }
         } else {
             if (element.id === "title") {
@@ -357,44 +358,44 @@ async function deleteGame(id) {
     }
 
   }
+async function fetchImageAsFile(filename, fallbackName) {
+  const res = await fetch(`/image?filename=${encodeURIComponent(filename)}`);
+  if (!res.ok) return null;
+
+  const blob = await res.blob();
+  return new File([blob], filename || fallbackName, {
+    type: blob.type || "image/webp",
+  });
+}
 
 async function loadImages() {
   const id = document.getElementById("formGame").dataset.id;
+
+  if (!id) return;
+
   const response = await fetch(`/loadImages/${id}`);
+  if (!response.ok) return;
 
   const result = await response.json();
   const cover = document.getElementById("cover");
   const scenes = document.getElementById("scene");
 
-  const imgResponseCover = await fetch(`/image?filename=${encodeURIComponent(result.cover)}`);
-
-  const blob = await imgResponseCover.blob();
-
-  const file = new File([blob], result.cover || "cover.webp", {
-    type: blob.type || "image/webp",
-  });
-
-  const dtCover = new DataTransfer();
-  dtCover.items.add(file);
-  cover.files = dtCover.files;
-
-    const dtScenes = new DataTransfer();
-
-    for (let i = 0; i < result.scenes.length; i++) {
-      const filename = result.scenes[i];
-      const res = await fetch(
-        `/image?filename=${encodeURIComponent(filename)}`
-      );
-
-      const blobScene = await res.blob();
-      const fileScene = new File([blobScene], filename || `scene_${i + 1}.webp`, {
-        type: blobScene.type || "image/webp",
-      });
-
-      dtScenes.items.add(fileScene);
+  if (result.cover) {
+    const fileCover = await fetchImageAsFile(result.cover, "cover.webp");
+    if (fileCover) {
+      const dtCover = new DataTransfer();
+      dtCover.items.add(fileCover);
+      cover.files = dtCover.files;
     }
+  }
 
-    scenes.files = dtScenes.files;
-  
+  const dtScenes = new DataTransfer();
+  const sceneNames = [...new Set(result.scenes || [])];
+
+  for (let i = 0; i < sceneNames.length; i++) {
+    const fileScene = await fetchImageAsFile(sceneNames[i], `scene_${i + 1}.webp`);
+    if (fileScene) dtScenes.items.add(fileScene);
+  }
+
+  scenes.files = dtScenes.files;
 }
-

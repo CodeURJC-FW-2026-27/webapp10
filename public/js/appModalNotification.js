@@ -31,11 +31,10 @@ function showModalErrorsInBack(window) {
     modal.show();
 }
 
-async function validationsBack(event, edit) {
+async function validationsBack(event, edit, id) {
     const formData = new FormData(event.target);
     if (edit) {
-
-    const response = await fetch(`/product-details/:id/editgame`, {
+    const response = await fetch(`/product-details/${id}/editgame`, {
         method: "POST",
         body: formData,
     });
@@ -45,7 +44,7 @@ async function validationsBack(event, edit) {
         showModalErrorsInBack(window);
     }
         else {
-           window.redirect; 
+           location.href = window.redirect 
         }
     } else {
 
