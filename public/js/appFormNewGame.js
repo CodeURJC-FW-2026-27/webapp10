@@ -24,7 +24,7 @@ async function sendFormNewGame(event) {
     const overlay = document.getElementById('loadingOverlay');
     overlay.classList.remove('d-none');
 
-    // Dishable send
+    // Disable send
     const btnSave = document.getElementById('btnSave');
     btnSave.disabled = true;
     
