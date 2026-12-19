@@ -45,17 +45,16 @@ async function renderPages(req, res, filter, viewName) {
 
     } catch (error) {
         console.log(error);
-        let window = {
-            isError: true,
-            header: "Error",
-            title: "¡Vaya! Hay algunos errores",
-            message: "No hemos podido cargar tus videojuegos.",
-            errors: [{ field: "dataBase", message: "La base de datos no ha podido cargar los datos" }],
-            redirect: "/",
-            buttonText: "Volver a la pagina principal"
-        }
-        return res.render('modalNotifications.html', {
-            window: window
+        return res.status(500).json({
+            window: {
+                isError: true,
+                header: "Error",
+                title: "¡Vaya! Hay algunos errores",
+                message: "No hemos podido cargar tus videojuegos.",
+                errors: [{ field: "dataBase", message: "La base de datos no ha podido cargar los datos" }],
+                redirect: "/",
+                buttonText: "Volver a la pagina principal"
+            }
         });
     }
 
@@ -296,7 +295,7 @@ const getProduct = async function (req, res) {
 
 // main page
 router.get('/', async (req, res) => {
-    await callRenderPagesViewName(req, res, "index.html");
+    res.render('index.html');
 })
 
 router.get('/moreGames', async (req, res) => {

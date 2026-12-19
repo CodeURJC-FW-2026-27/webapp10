@@ -1,6 +1,5 @@
-let firstView = true;
 let isLoading = false;
-let nextPage = 2;
+let nextPage = 1;
 const params = new URLSearchParams(window.location.search);
 let searched = params.get('searched') || '';
 let genre = params.get('genre') || '';
@@ -18,10 +17,7 @@ function hideSpinner() {
 
 
 async function moreGames() {
-  if (firstView) {
-    firstView = false;
-    return;
-  } else if (isLoading) {
+  if (isLoading) {
     return;
   }
   showSpinner();
@@ -31,6 +27,15 @@ async function moreGames() {
   try {
 
     const response = await fetch(`/moreGames?idPage=${nextPage}&searched=${searched}&genre=${genre}`);
+    if (!response.ok) {
+      const data = await response.json();
+      observer.unobserve(sentinel);
+      if (data.window?.isError) {
+        showModalErrorsInBack(data.window);
+      }
+      return;
+    }
+
     const loadGames = await response.text();
     
     if (!loadGames.trim()) {
@@ -45,7 +50,7 @@ async function moreGames() {
     hideSpinner();
     isLoading = false;
   }
-  // }, 1000); // Timeout for spinner test 
+  //}, 1000); // Timeout for spinner test 
 
 };
 
