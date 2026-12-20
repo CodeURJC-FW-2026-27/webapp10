@@ -63,7 +63,6 @@
   <!-- ***** Modal windows ***** -->
   {{>modalNotifications}}
 
-  </div>
   <!-- ***** Page Heading Start ***** -->
   <div class="page-heading header-text">
 
@@ -280,9 +279,9 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" required type="checkbox" id="action" name="category"
-                                    value="action" {{#genre_object.Accion}}checked{{/genre_object.Accion}}
+                                    value="Accion" {{#genre_object.Accion}}checked{{/genre_object.Accion}}
                                     onchange="onChangeCheckbox('action')">
-                                  <label class="form-check-label" for="action">
+                                  <label class="form-check-label" for="Accion">
 
                                     Acción
 
@@ -299,7 +298,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" required type="checkbox" id="rpg" name="category"
-                                    value="rpg" {{#genre_object.RPG}}checked{{/genre_object.RPG}}
+                                    value="RPG" {{#genre_object.RPG}}checked{{/genre_object.RPG}}
                                     onchange="onChangeCheckbox('rpg')">
 
                                   <label class="form-check-label" for="rpg">
@@ -318,7 +317,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="puzzle" name="category"
-                                    value="puzzle" {{#genre_object.Puzle}}checked{{/genre_object.Puzle}}
+                                    value="Puzles" {{#genre_object.Puzle}}checked{{/genre_object.Puzle}}
                                     onchange="onChangeCheckbox('puzzle')">
 
                                   <label class="form-check-label" for="puzzle">
@@ -337,7 +336,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="strategy" name="category"
-                                    value="strategy" {{#genre_object.Estrategia}}checked{{/genre_object.Estrategia}}
+                                    value="Estrategia" {{#genre_object.Estrategia}}checked{{/genre_object.Estrategia}}
                                     onchange="onChangeCheckbox('strategy')">
 
                                   <label class="form-check-label" for="strategy">
@@ -356,7 +355,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="shooters" name="category"
-                                    value="shooters" {{#genre_object.Disparos}}checked{{/genre_object.Disparos}}
+                                    value="Disparos" {{#genre_object.Disparos}}checked{{/genre_object.Disparos}}
                                     onchange="onChangeCheckbox('shooters')">
 
                                   <label class="form-check-label" for="shooters">
@@ -375,7 +374,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="adventure" name="category"
-                                    value="adventure" {{#genre_object.Aventura}}checked{{/genre_object.Aventura}}
+                                    value="Aventura" {{#genre_object.Aventura}}checked{{/genre_object.Aventura}}
                                     onchange="onChangeCheckbox('adventure')">
 
                                   <label class="form-check-label" for="adventure">
@@ -394,7 +393,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="multiplayer" name="category"
-                                    value="multiplayer"
+                                    value="Multijugador"
                                     {{#genre_object.Multijugador}}checked{{/genre_object.Multijugador}}
                                     onchange="onChangeCheckbox('multiplayer')">
 
@@ -415,8 +414,8 @@
 
                                 <div class="form-check">
 
-                                  <input class="form-check-input" type="checkbox" id="car" name="category" value="car"
-                                    {{#genre_object.Coches}}checked{{/genre_object.Coches}}
+                                  <input class="form-check-input" type="checkbox" id="car" name="category" value="Carreras"
+                                    {{#genre_object.Carreras}}checked{{/genre_object.Carreras}}
                                     onchange="onChangeCheckbox('car')">
 
                                   <label class="form-check-label" for="car">
@@ -436,7 +435,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="terror" name="category"
-                                    value="terror" {{#genre_object.Terror}}checked{{/genre_object.Terror}}
+                                    value="Terror" {{#genre_object.Terror}}checked{{/genre_object.Terror}}
                                     onchange="onChangeCheckbox('terror')">
 
                                   <label class="form-check-label" for="terror">
@@ -632,7 +631,7 @@
                           </label>
 
                           <input type="file" required class="form-control" {{^edit}}{{/edit}} id="cover" name="cover"
-                            accept="image/*" onblur="" onchange=" onBlurFill('cover'),showCover()" value={{cover}}>
+                            accept="image/*" onchange="onBlurFill('cover'),showCover()" value={{cover}}>
 
                           <div class="invalid-feedback">
                             Por favor, introduzca una caratula.

@@ -9,65 +9,60 @@ const MAX_SCENE = 10;
 const router = express.Router();
 games.initDatabase();
 
-async function renderPages(req, res, filter) {
+async function renderPages(req, res, filter, viewName) {
     let numPage = parseInt(req.query.idPage) || 1;
-    let searched = req.query.searched || '';
-    let genre = req.query.genre || '';
 
-    let lm = 6;
+    let gamesPerPage = 6;
 
     try {
 
         let totalGames = (await games.countWithFilter(filter)) || 1;
-        let totalPages = Math.ceil(totalGames / lm);
+        let totalPages = Math.ceil(totalGames / gamesPerPage);
 
-        if (numPage > totalPages) {
-            numPage = totalPages;
-        } else if (numPage < 1) {
-            numPage = 1;
+        if (numPage <= totalPages) {
+            let skipGames = (numPage - 1) * gamesPerPage;
+            let pageGames = await games.getPageWithFilter(skipGames, gamesPerPage, filter);
+
+            res.render(viewName, {
+                pageGames: pageGames
+            });
+        } else {
+            res.render(viewName, {
+                pageGames: null
+            });
         }
-
-        let sk = (numPage - 1) * lm;
-        let pageGames = await games.getPageWithFilter(sk, lm, filter);
-
-        let iterable = Array.from({ length: totalPages }, (_, index) => {
-            return { number: index + 1, isPage: false };
-        });
-
-        for (let i of iterable) {
-            if (i.number === numPage) {
-                i.isPage = true;
-            }
-        }
-
-        res.render('index.html', {
-            pageGames: pageGames,
-            hasPrev: numPage > 1,
-            hasNext: numPage < totalPages,
-            prevPage: numPage - 1,
-            nextPage: numPage + 1,
-            iterable: iterable,
-            numPage: numPage,
-            searched: searched,
-            genre: genre
-        });
 
     } catch (error) {
         console.log(error);
-        let window = {
-            isError: true,
-            header: "Error",
-            title: "¡Vaya! Hay algunos errores",
-            message: "No hemos podido cargar tus videojuegos.",
-            errors: [{ field: "dataBase", message: "La base de datos no ha podido cargar los datos" }],
-            redirect: "/",
-            buttonText: "Volver a la pagina principal"
-        }
-        return res.render('window.html', {
-            window: window
+        return res.status(500).json({
+            window: {
+                isError: true,
+                header: "Error",
+                title: "¡Vaya! Hay algunos errores",
+                message: "No hemos podido cargar tus videojuegos.",
+                errors: [{ field: "dataBase", message: "La base de datos no ha podido cargar los datos" }],
+                redirect: "/",
+                buttonText: "Volver a la pagina principal"
+            }
         });
     }
 }
+
+async function callRenderPagesViewName(req, res, viewName) {
+    const searchedText = (req.query.searched || '').trim();
+    const genreText = (req.query.genre || '').trim();
+    let filter = {};
+    if (searchedText !== '') {
+        filter.title = { $regex: searchedText, $options: 'i' };
+    }
+    if (genreText !== '') {
+        filter.genre = { $regex: genreText, $options: 'i' };
+    }
+
+    await renderPages(req, res, filter, viewName);
+}
+
+
 
 const ScoreArray = function (num) {
     let array = [];
@@ -292,28 +287,14 @@ const getProduct = async function (req, res) {
 
 
 
-
-
 // main page
 router.get('/', async (req, res) => {
-
-    let emptyObject = {};
-    await renderPages(req, res, emptyObject);
-
+    res.render('index.html');
 })
 
-router.get('/search', async (req, res) => {
-
-    let searched = { title: { $regex: req.query.searched, $options: 'i' } };
-    await renderPages(req, res, searched);
-
-})
-
-router.get('/category', async (req, res) => {
-    let searched = { genre: { $regex: req.query.genre, $options: 'i' } };
-    await renderPages(req, res, searched);
-
-})
+router.get('/moreGames', async (req, res) => {
+    await callRenderPagesViewName(req, res, "loadGames.html");
+});
 
 router.get('/image', (req, res) => {
 
