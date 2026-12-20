@@ -337,27 +337,6 @@ function removeScenes(button, name) {
     fillInputs(scene);
 }
 
-async function deleteGame(id) {
-
-    const response = await fetch(`/product-details/${id}/deletegame`, {
-
-      method: "POST"
-
-    })
-
-    const result = await response.json();
-
-    if (result.success) {
-
-      window.location.href = result.redirect;
-
-    } else {
-
-      showModalErrorsInBack(result.window);
-
-    }
-
-  }
 async function fetchImageAsFile(filename, fallbackName) {
   const res = await fetch(`/image?filename=${encodeURIComponent(filename)}`);
   if (!res.ok) return null;
