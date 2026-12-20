@@ -61,7 +61,6 @@
   <!-- ***** Modal windows ***** -->
   {{>modalNotifications}}
 
-  </div>
   <!-- ***** Page Heading Start ***** -->
   <div class="page-heading header-text">
 
@@ -627,7 +626,7 @@
                           </label>
 
                           <input type="file" required class="form-control" {{^edit}}{{/edit}} id="cover" name="cover"
-                            accept="image/*" onblur="" onchange=" onBlurFill('cover'),showCover()" value={{cover}}>
+                            accept="image/*" onchange="onBlurFill('cover'),showCover()" value={{cover}}>
 
                           <div class="invalid-feedback">
                             Por favor, introduzca una caratula.

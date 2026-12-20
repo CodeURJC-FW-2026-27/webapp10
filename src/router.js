@@ -24,16 +24,6 @@ async function renderPages(req, res, filter, viewName) {
             let skipGames = (numPage - 1) * gamesPerPage;
             let pageGames = await games.getPageWithFilter(skipGames, gamesPerPage, filter);
 
-            let iterable = Array.from({ length: totalPages }, (_, index) => {
-                return { number: index + 1, isPage: false };
-            });
-
-            for (let i of iterable) {
-                if (i.number === numPage) {
-                    i.isPage = true;
-                }
-            }
-
             res.render(viewName, {
                 pageGames: pageGames
             });
@@ -57,8 +47,6 @@ async function renderPages(req, res, filter, viewName) {
             }
         });
     }
-
-
 }
 
 async function callRenderPagesViewName(req, res, viewName) {
