@@ -463,21 +463,15 @@ router.post('/product-details/:id/addreview', async (req, res) => {
 })
 
 // Delete comment
-router.post('/review/:review/delete', async (req, res) => {
-    let game = await games.deleteReview(req.params.review);
+router.post('/review/:review/delete', async (req, res) => {  
+    let result = await games.deleteReview(req.params.review);
 
-    let window = {
-        isError: false,
-        header: "Reseñas",
-        title: "Reseña Borrada",
-        message: "Se ha borrado correctamente la reseña en el sistema",
-        errors: null,
-        redirect: "/product-details/" + game._id,
-        buttonText: "Volver al producto"
+    if (result != null) {
+        return res.json({window: {isError: false}});
+    } else {
+        let message = "Error al borrar la reseña, intentelo más tarde";
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, [], null, null, false, true);
     }
-    res.render('window.html', {
-        window: window
-    })
 })
 
 router.post('/product-details/:id/deletegame', async (req, res) => {

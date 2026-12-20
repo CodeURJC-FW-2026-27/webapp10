@@ -1,53 +1,63 @@
+const overlay = document.getElementById('loadingOverlay');
+
 // numerito de las cuatro barras del formulario
 const rangeInputs = ['jugability', 'graphics', 'history', 'price'];
 
-rangeInputs.forEach(id => {
+function updateRangeOutput(id) {
   const rangeInput = document.getElementById(id);
   const rangeOutput = document.getElementById(`rangeValue${id}`);
+  rangeOutput.textContent = rangeInput.value;
+}
+
+rangeInputs.forEach(id => {
+  const rangeInput = document.getElementById(id);
 
   // Set initial value
-  rangeOutput.textContent = rangeInput.value;
+  updateRangeOutput(id)
 
-  rangeInput.addEventListener('input', function () {
-    rangeOutput.textContent = this.value;
-  });
+  rangeInput.addEventListener('input', () => updateRangeOutput(id));
 });
 
 async function deleteGame(id) {
-    const response = await fetch(`/product-details/${id}/deletegame`, {
-      method: "POST"
-    })
+  overlay.classList.remove('d-none');
+  const response = await fetch(`/product-details/${id}/deletegame`, {
+    method: "POST"
+  })
 
-    const result = await response.json();
+  const result = await response.json();
 
-    if (result.success) {
-      window.location.href = result.redirect;
-    } else {
-      showModal(result.window);
-    }
+  if (result.success) {
+    window.location.href = result.redirect;
+  } else {
+    showModal(result.window);
   }
+  overlay.classList.add('d-none');
+}
 
-  
 // Parte de Reseñas: Validación backend y Envío de formulario 
-
 async function sendForm(event) {
   event.preventDefault();
-  let correct_user = await checkusername() 
+  let correct_user = await checkusername()
   let correct_comment = await checkcomment();
   //if (correct_user && correct_comment) {
-    createReview(event);
+  createReview(event);
   //}
 }
 
 async function createReview(event) {
+  overlay.classList.remove('d-none');
   const form_data = new FormData(event.target);
   const response = await fetch(event.target.action, {
     method: "POST",
     body: new URLSearchParams(form_data)
   });
   const result = await response.json();
-  let window = result.window;
-  showModal(window);
+  overlay.classList.add('d-none');
+  if (!result.window.isError) {
+    event.target.reset();
+    rangeInputs.forEach(updateRangeOutput);
+  }
+  showModal(result.window);
 }
 
 // Parte de reseñas: Validación FrontEnd
@@ -56,11 +66,11 @@ async function checkusername() {
   let error = document.getElementById("errorUsername");
 
   if (!element.value.trim()) {
-    setInvalid(element, error, "Por favor, rellene el titulo.");
+    setInvalid(element, error, "Por favor, rellene el nombre de usuario.");
     return false
   }
   if (!/^[A-Z]/.test(element.value)) {
-    setInvalid(element, error, "El titulo debe empezar por mayúscula.");
+    setInvalid(element, error, "El nombre de usuario debe empezar por mayúscula.");
     return false
   }
   setValid(element);
@@ -82,4 +92,19 @@ async function checkcomment() {
 
   setValid(element);
   return true
+}
+
+// Parte de Reseñas: Borrar
+async function deleteReview(id) {
+  overlay.classList.remove('d-none');
+  const response = await fetch(`/review/${id}/delete`, {
+    method: "POST"
+  })
+  const result = await response.json();
+  if (!result.window.isError) {
+    document.getElementById("review" + id).remove();
+  } else {
+    showModal(result.window);
+  }
+  overlay.classList.add('d-none');
 }

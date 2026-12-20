@@ -40,6 +40,9 @@ https://templatemo.com/tm-589-lugx-gaming
   <!-- ***** Preloader End ***** -->
 
 
+  <!-- ***** Spinner ***** -->
+  {{>spinner}}
+
   <!-- ***** Header Area Start ***** -->
   {{> header}}
 
@@ -145,7 +148,7 @@ https://templatemo.com/tm-589-lugx-gaming
 
         <ul class="gap-3 d-flex flex-column">
           {{#reviews}}
-            <li class="p-4 py-3 rounded-4 card comment-card">
+            <li class="p-4 py-3 rounded-4 card comment-card" id="review{{_id}}">
               <div class="row">
                 <div class="col-auto"><span class="pl-0 fw-medium ">@{{username}}</span>
                   <span class="text-end pe-0 text-secondary">{{formatted_date}}</span>
@@ -157,11 +160,9 @@ https://templatemo.com/tm-589-lugx-gaming
                     </button>
                   </a>
 
-                  <form action="/review/{{_id}}/delete" method="post" >
-                    <button type="submit" class="border-0 bg-transparent">
-                      <i role="button" class="bi bi-trash-fill text-danger pe-auto"></i>
-                    </button>
-                  </form>
+                  <button onclick="deleteReview('{{_id}}')" class="border-0 bg-transparent">
+                    <i role="button" class="bi bi-trash-fill text-danger pe-auto"></i>
+                  </button>
                 </div>
               </div>
               <p>{{comment}}</p>
