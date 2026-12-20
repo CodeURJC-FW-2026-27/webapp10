@@ -22,7 +22,7 @@ function showModalErrorsInBack(window) {
     const closeModal = document.createElement('button');
     closeModal.type = 'button';
     closeModal.className = 'btn btn-primary';
-    closeModal.id = 'accept';
+    closeModal.id = 'closeModalErrors';
     closeModal.textContent = 'Aceptar';
     closeModal.setAttribute('data-bs-dismiss', 'modal');
 
