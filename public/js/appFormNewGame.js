@@ -38,7 +38,7 @@ async function sendFormNewGame(event) {
         //}
 
     } finally {
-        // Dishable spinner
+        // Disable spinner
         overlay.classList.add('d-none');
 
         // Enable nuevamente
