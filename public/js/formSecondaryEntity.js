@@ -33,12 +33,3 @@ async function deleteGame(id) {
     }
 
   }
-
-  // async function editGame(id) {
-
-  //   const response = await fetch(`/product-details/${id}/editgame`, {
-
-  //     method: "POST"
-
-  //   })
-  // }

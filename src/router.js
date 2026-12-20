@@ -584,8 +584,6 @@ router.get('/product-details/:id/editgame', async (req, res) => {
 
     });
 
-    //game.cover = game.cover || null;
-    //game.scenes = game.scene || [];
 
     res.render('formCreateGame.html', {
         ...game,
