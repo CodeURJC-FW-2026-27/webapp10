@@ -144,7 +144,7 @@ const getErrors = async function (req, genre, platform, cover, scenes, edit, cur
     } else if (!/^[A-Z]/.test(req.body.title)) {
         errors.push({
             field: "format",
-            message: "El titulo del juego debe empezar por mayuscula."
+            message: "El titulo del juego debe empezar por mayúscula."
         });
     } else if (exists && String(exists._id) !== String(currentId)) {
         errors.push({

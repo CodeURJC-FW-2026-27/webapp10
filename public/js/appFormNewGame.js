@@ -170,7 +170,7 @@ function checkFormatUrl(element) {
 async function checkFormatTitle(element, edit) {
     if (!/^[A-Z]/.test(element.value)) {
         let error = document.getElementById("errorTitle");
-        setInvalid(element, error, "El titulo debe empezar por mayuscula.");
+        setInvalid(element, error, "El titulo debe empezar por mayúscula.");
     } else {
         const response = await fetch('/existProduct', {
             method: 'POST',
