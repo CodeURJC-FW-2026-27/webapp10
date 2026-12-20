@@ -1,19 +1,15 @@
-import express from 'express';
 import { MongoClient, ObjectId, BSON } from 'mongodb';
 import { readFile } from 'fs/promises';
 import fs from 'node:fs/promises';
-
-const router = express.Router();
-export default router;
 
 const client = new MongoClient('mongodb://localhost:27017');
 
 const db = client.db('board');
 const games = db.collection('games');
 
-export const UPLOADS_FOLDER = './uploads';
+const UPLOADS_FOLDER = './uploads';
 
-export async function uploadDocuments() {
+async function uploadDocuments() {
     let dataFileName = 'principalEntity.json';
     let currentSourceFilePath = import.meta.url;
     let absoluteDataFilePath = new URL(dataFileName, currentSourceFilePath);
@@ -58,11 +54,6 @@ export async function deleteGame(id){
     return await games.findOneAndDelete({ _id: new ObjectId(id) });
 }
 
-export async function getGames() {
-
-    return await games.find().toArray();
-}
-
 export async function getGame(id) {
 
     return await games.findOne({ _id: new ObjectId(id) });
@@ -90,12 +81,6 @@ export async function getPageWithFilter(sk, lm, filter) {
         .skip(sk)
         .limit(lm)
         .toArray();
-
-}
-
-export async function countGamesInit() {
-
-    return await games.countDocuments();
 
 }
 
