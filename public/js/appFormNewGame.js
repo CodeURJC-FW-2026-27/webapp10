@@ -1,23 +1,23 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     createOptionsYear();
+    await loadImages()
+      showCover();
+      showScenes();
 });
 
 function createOptionsYear() {
     const selectYear = document.getElementById("year");
-
-    const launchAge = "{{launch_age}}";
+    const launchAge = document.getElementById("year").dataset.launchAge; //we recover the data year
     for (let year = 2026; year >= 1950; year--) {
         const option = document.createElement("option");
         option.value = year;
         option.textContent = year;
-        if (String(year) === String(launchAge)) {
-            option.selected = true;
-        }
         selectYear.appendChild(option);
     }
+    
+    selectYear.value = launchAge;
 }
-
-async function sendFormNewGame(event) {
+async function sendFormNewGame(event, edit) { // This function is called when the form is submitted
     event.preventDefault();
 
     // Show spinner
@@ -30,18 +30,19 @@ async function sendFormNewGame(event) {
     
     try {
         // Validations front
-        let correct = await validationsFront(event);
+        let correct = await validationsFront(event, edit);
 
         //if (correct) {
             //Validations back
-            await validationsBack(event);
+            const id = document.getElementById("formGame").dataset.id;
+            await validationsBack(event, edit, id);
         //}
 
     } finally {
         // Disable spinner
         overlay.classList.add('d-none');
 
-        // Enable nuevamente
+        // Enable again
         btnSave.disabled = false;
     }
 }
@@ -85,7 +86,7 @@ function showModalOnCreateGameSuccessful(window) {
     modal.show();
 }
 
-async function validationsFront(event) {
+async function validationsFront(event, edit) {
     const form = event.target;
     let isValid = true;
 
@@ -96,7 +97,7 @@ async function validationsFront(event) {
             if (element.type === 'checkbox')
                 return true;
 
-            await fillInputs(element);
+            await fillInputs(element, edit);
 
             return !element.classList.contains('is-invalid');
         })
@@ -166,7 +167,7 @@ function checkFormatUrl(element) {
     }
 }
 
-async function checkFormatTitle(element) {
+async function checkFormatTitle(element, edit) {
     if (!/^[A-Z]/.test(element.value)) {
         let error = document.getElementById("errorTitle");
         setInvalid(element, error, "El titulo debe empezar por mayuscula.");
@@ -182,7 +183,7 @@ async function checkFormatTitle(element) {
         });
 
         const res = await response.json();;
-        if (res.exist) {
+        if (res.exist && !edit) {
             let error = document.getElementById("errorTitle");
             setInvalid(element, error, "El titulo ya existe.");
         }
@@ -208,7 +209,7 @@ function onChangeCheckbox(id) {
     });
 }
 
-async function fillInputs(element) {
+async function fillInputs(element, edit) {
     if (element.type === "checkbox") {
         return;
     } else if (element.type === "file") {
@@ -224,7 +225,7 @@ async function fillInputs(element) {
             setValid(element);
 
             if (element.id === "title") {
-                await checkFormatTitle(element);
+                await checkFormatTitle(element, edit);
             }
         } else {
             if (element.id === "title") {
@@ -267,7 +268,6 @@ function showCover() {
 
     if (cover) {
         const imageUrl = URL.createObjectURL(cover);
-
         contentCover.innerHTML = `
             <div class="text-center position-relative d-inline-block">
                 <img src="${imageUrl}"
@@ -313,9 +313,9 @@ function showScenes() {
 
 function removeCover(button) {
     const cover = document.getElementById("cover");
-    const dt = new DataTransfer();
+    const dtCover = new DataTransfer();
 
-    cover.files = dt.files;
+    cover.files = dtCover.files;
 
     button.parentElement.remove();
     fillInputs(cover);
@@ -323,16 +323,58 @@ function removeCover(button) {
 
 function removeScenes(button, name) {
     const scene = document.getElementById("scene");
-    const dt = new DataTransfer();
+    const dtCover = new DataTransfer();
 
     Array.from(scene.files).forEach(file => {
         if (file.name !== name) {
-            dt.items.add(file);
+            dtCover.items.add(file);
         }
     });
 
-    scene.files = dt.files;
+    scene.files = dtCover.files;
 
     button.parentElement.remove();
     fillInputs(scene);
+}
+
+async function fetchImageAsFile(filename, fallbackName) {
+  const res = await fetch(`/image?filename=${encodeURIComponent(filename)}`);
+  if (!res.ok) return null;
+
+  const blob = await res.blob();
+  return new File([blob], filename || fallbackName, {
+    type: blob.type || "image/webp",
+  });
+}
+
+async function loadImages() {
+  const id = document.getElementById("formGame").dataset.id;
+
+  if (!id) return;
+
+  const response = await fetch(`/loadImages/${id}`);
+  if (!response.ok) return;
+
+  const result = await response.json();
+  const cover = document.getElementById("cover");
+  const scenes = document.getElementById("scene");
+
+  if (result.cover) {
+    const fileCover = await fetchImageAsFile(result.cover, "cover.webp");
+    if (fileCover) {
+      const dtCover = new DataTransfer();
+      dtCover.items.add(fileCover);
+      cover.files = dtCover.files;
+    }
+  }
+
+  const dtScenes = new DataTransfer();
+  const sceneNames = [...new Set(result.scenes || [])];
+
+  for (let i = 0; i < sceneNames.length; i++) {
+    const fileScene = await fetchImageAsFile(sceneNames[i], `scene_${i + 1}.webp`);
+    if (fileScene) dtScenes.items.add(fileScene);
+  }
+
+  scenes.files = dtScenes.files;
 }

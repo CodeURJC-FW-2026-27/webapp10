@@ -5,7 +5,7 @@ function showModalErrorsInBack(window) {
     title.innerHTML = window.title;
     const body = document.querySelector('#modalNotification .modal-body');
     body.innerHTML = `
-    ${window.message}:
+    ${window.message}${window.errors.length > 0 ? ':' : ''}
     <ul style="text-align: left; list-style-type: disc; padding-left: 25px;">
         ${window.errors.map(error => `
             <li>
@@ -31,8 +31,23 @@ function showModalErrorsInBack(window) {
     modal.show();
 }
 
-async function validationsBack(event) {
+async function validationsBack(event, edit, id) {
     const formData = new FormData(event.target);
+    if (edit) {
+    const response = await fetch(`/product-details/${id}/editgame`, {
+        method: "POST",
+        body: formData,
+    });
+    const result = await response.json();
+    let window = result.window;
+    if (window.isError) {
+        showModalErrorsInBack(window);
+    }
+        else {
+           location.href = window.redirect 
+        }
+    } else {
+
     const response = await fetch(`/newGame`, {
         method: "POST",
         body: formData,
@@ -45,3 +60,57 @@ async function validationsBack(event) {
         showModalOnCreateGameSuccessful(window);
     }
 }
+}
+
+function showConfirmationMessage(id) {
+    const modal = new bootstrap.Modal(document.getElementById('modalNotification'));
+
+    const title = document.querySelector('#modalNotification .modal-title');
+    title.innerHTML = "¿Seguro que quieres eliminar el juego?"
+    const body = document.querySelector('#modalNotification .modal-body');
+
+    body.innerHTML = `
+    <p> ¿Estás seguro de que quieres eliminar este juego? </p>
+    `;
+
+    const footer = document.querySelector('#modalNotification .modal-footer');
+
+    footer.innerHTML = '';
+
+    const closeModal = document.createElement('div');
+
+    closeModal.className = 'd-flex m-1'
+    closeModal.style.padding = '6px 12px'
+
+    const acceptButton = document.createElement('button');
+    acceptButton.type = 'button';
+    acceptButton.className = 'btn btn-primary me-2';
+    acceptButton.id = 'accept';
+    acceptButton.textContent = 'Aceptar';
+    acceptButton.setAttribute('data-bs-dismiss', 'modal');
+
+    const cancelButton = document.createElement('button');
+
+    cancelButton.type = 'button';
+    cancelButton.className = 'btn btn-danger';
+    cancelButton.id = 'cancel';
+    cancelButton.textContent = 'Cancelar';
+    cancelButton.setAttribute('data-bs-dismiss', 'modal');
+
+    closeModal.appendChild(acceptButton)
+    closeModal.appendChild(cancelButton)
+
+    footer.appendChild(closeModal);
+
+    modal.show();
+
+    acceptButton.addEventListener('click', () => {
+        modal.hide();
+        deleteGame(id);
+    });
+
+cancelButton.addEventListener('click', () => {
+        modal.hide();
+    });
+
+        }

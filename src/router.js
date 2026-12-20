@@ -7,7 +7,6 @@ const MAX_COVER = 1;
 const MAX_SCENE = 10;
 
 const router = express.Router();
-
 games.initDatabase();
 
 async function renderPages(req, res, filter, viewName) {
@@ -134,7 +133,7 @@ const getReviewsErrors = function (req) {
 
 const upload = multer({ dest: 'uploads/' });
 
-const getErrors = async function (req, genre, platform, cover, scenes, edit) {
+const getErrors = async function (req, genre, platform, cover, scenes, edit, currentId = null) {
     let errors = [];
     let exists = await games.getGameByTitle(req.body.title);
     if (!req.body.title || req.body.title.trim() === "") {
@@ -147,7 +146,7 @@ const getErrors = async function (req, genre, platform, cover, scenes, edit) {
             field: "format",
             message: "El titulo del juego debe empezar por mayuscula."
         });
-    } else if (exists) {
+    } else if (exists && String(exists._id) !== String(currentId)) {
         errors.push({
             field: "title",
             message: "Ya existe un juego con ese titulo."
@@ -161,7 +160,7 @@ const getErrors = async function (req, genre, platform, cover, scenes, edit) {
         });
     }
 
-    if (req.body.description.length > 500) {
+    if (req.body.description?.length > 500) {
         errors.push({
             field: "description",
             message: "La descripcion no puede contener mas de 500 caracteres."
@@ -236,6 +235,13 @@ const getErrors = async function (req, genre, platform, cover, scenes, edit) {
         });
     }
 
+    if (scenes.length > MAX_SCENE) {
+            errors.push({
+                field: "scene",
+                message: "Has superado el máximo de escenas permitido."
+            });
+        }
+
     return errors;
 }
 
@@ -308,7 +314,7 @@ router.get('/formCreateGame', (req, res) => {
     });
 });
 
-function createWindowObject(res, isError, header, title, message, gErrors, redirection, buttonText) {
+function createWindowObject(res, isError, header, title, message, gErrors = [], redirection, buttonText) {
     let window = {
         isError: isError,
         header: header,
@@ -507,45 +513,52 @@ router.post('/review/:review/delete', async (req, res) => {
 })
 
 router.post('/product-details/:id/deletegame', async (req, res) => {
+
     let game = await games.getGame(req.params.id);
 
-    let result = await games.deleteGame(req.params.id);
+    if (!game) {
+        let message = "El juego no existe.";
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, [], "/product-details", "Volver al formulario");
 
-    if (result != null) {
+    } else {
 
-        unlink('./uploads/' + game.cover, err => {
-            if (err) console.error(err);
-        });
+        let result = await games.deleteGame(req.params.id);
 
-        for (let scene of game.scene) {
-            unlink('./uploads/' + scene, err => {
+        if (result != null) {
+
+            unlink('./uploads/' + game.cover, err => {
                 if (err) console.error(err);
             });
+
+            for (let scene of game.scene) {
+                unlink('./uploads/' + scene, err => {
+                    if (err) console.error(err);
+                });
+            }
+
         }
+
+        res.json({
+            redirect: "/",
+            success: true
+        })
+
     }
-
-    await games.deleteGame(req.params.id);
-
-
-    let window = {
-        isError: false,
-        header: "Juego borrado",
-        title: "Juego eliminado",
-        message: "Se ha eliminado correctamente el juego en el sistema",
-        errors: null,
-    }
-    res.render('window.html', {
-        window: window
-    })
-})
+}
+)
 
 // Edit product
 router.get('/product-details/:id/editgame', async (req, res) => {
 
     let id = req.params.id;
 
-
     let game = await games.getGame(id);
+
+    if (!game) {
+        return res.redirect('/');
+    }
+
+    game.id = id;
 
     if (game && game.launch_age) {
         game[`eq_${game.launch_age}`] = true;
@@ -554,7 +567,6 @@ router.get('/product-details/:id/editgame', async (req, res) => {
     if (game && game.PEGI) {
         game[`eq_${game.PEGI}`] = true;
     }
-
 
     game.genre_object = {}
 
@@ -575,144 +587,165 @@ router.get('/product-details/:id/editgame', async (req, res) => {
 
     res.render('formCreateGame.html', {
         ...game,
-        edit: true
+        edit: true,
     });
 });
 
+router.get('/loadImages/:id', async (req, res) => {
 
+let id = req.params.id;
+
+ let game = await games.getGame(id);
+
+let image = {}
+
+image.cover = game.cover || null;
+image.scenes = game.scene || [];
+
+res.json(image);
+
+})
 
 router.post('/product-details/:id/editgame', upload.fields([
     { name: 'cover', maxCount: MAX_COVER },
     { name: 'scene', maxCount: MAX_SCENE },
 ]), async (req, res) => {
+    const removeFile = (file) => {
+        unlink(file.path, err => {
+            if (err) console.error(err);
+        });
+    };
+    const allUploaded = Object.values(req.files || {}).flat();
 
-    let genre = getGenre(req);
-    let platform = getPlatform(req);
+    let genre = [].concat(req.body.category || []);
+    let platform = [].concat(req.body.platform || []);
+
+    let oldGame = await games.getGame(req.params.id);
+    if (!oldGame) {
+        allUploaded.forEach(removeFile);
+        return res.status(404).send("Juego no encontrado");
+    }
+
+    const existingScenes = Array.isArray(oldGame.scene) ? oldGame.scene : [];
+    const uploadedCover = req.files?.['cover'] || [];
+    const uploadedScenes = req.files?.['scene'] || [];
+
+    // El formulario de edicion precarga las imagenes actuales en los inputs de fichero,
+    // y las sube con su nombre guardado en uploads/ como "originalname".
+    // Si el nombre coincide con una imagen existente, no es nueva: se conserva la que ya hay.
+    const duplicates = [];
 
     let cover = null;
+    if (uploadedCover.length > 0) {
+        if (uploadedCover[0].originalname === oldGame.cover) {
+            duplicates.push(uploadedCover[0]);
+        } else {
+            cover = uploadedCover[0].filename;
+        }
+    }
+
+    const keptNames = new Set();
     let scenes = [];
-
-    let removeScenes = req.body.removeScene || [];
-
-    if (!Array.isArray(removeScenes)) {
-        removeScenes = [removeScenes];
-    }
-
-    if (req.files['cover'] && req.files['cover'].length > 0) {
-        cover = req.files['cover'][0].filename;
-    }
-
-    if (req.files['scene'] && req.files['scene'].length > 0) {
-        for (let file of req.files['scene']) {
+    for (let file of uploadedScenes) {
+        if (existingScenes.includes(file.originalname)) {
+            keptNames.add(file.originalname);
+            duplicates.push(file);
+        } else {
             scenes.push(file.filename);
         }
     }
 
-    let gErrors = getErrors(req, genre, platform, cover, scenes, true);
-    let window;
+    // Compatibilidad: si llega removeScene, esas escenas tampoco se conservan
+    let removeScenes = req.body.removeScene || [];
+    if (!Array.isArray(removeScenes)) {
+        removeScenes = [removeScenes];
+    }
+    removeScenes.forEach(s => keptNames.delete(s));
+
+    // Se conservan las escenas existentes que siguen en el formulario (en su orden original)
+    const keptScenes = existingScenes.filter(s => keptNames.has(s));
+    // Las que ya no estan en el formulario se han quitado con la X
+    const removedScenes = existingScenes.filter(s => !keptNames.has(s));
+
+    let gErrors = await getErrors(req, genre, platform, cover, scenes, true, req.params.id);
+
+    if (uploadedCover.length === 0) {
+        gErrors.push({
+            field: "cover",
+            message: "Debes introducir la foto de portada."
+        });
+    }
+
+    if (keptScenes.length + scenes.length === 0) {
+        gErrors.push({
+            field: "scene",
+            message: "Debes introducir al menos una foto de escena."
+        });
+    }
+
+    if (keptScenes.length + scenes.length > MAX_SCENE) {
+        gErrors.push({
+            field: "scene",
+            message: "Has superado el máximo de escenas permitido."
+        });
+    }
 
     if (gErrors.length > 0) {
-        window = {
-            isError: true,
-            header: "Error",
-            title: "¡Vaya! Hay algunos errores",
-            message: "No hemos podido modificar tu videojuego.",
-            errors: gErrors,
-            redirect: "/product-details/" + req.params.id + "/editgame",
-            buttonText: "Volver al formulario"
-        };
-
-    } else {
-
-        let oldGame = await games.getGame(req.params.id);
-
-        let oldScenes = oldGame.scene || [];
-
-        let validRemoveScenes = removeScenes.filter(scene =>
-            oldScenes.includes(scene)
+        allUploaded.forEach(removeFile);
+        return createWindowObject(
+            res,
+            true,
+            "Error",
+            "¡Vaya! Hay algunos errores",
+            "No hemos podido modificar tu videojuego",
+            gErrors,
+            "/product-details/" + req.params.id + "/editgame",
+            "Volver al formulario"
         );
+    }
 
-        let remainingScenes = oldScenes.filter(scene =>
-            !validRemoveScenes.includes(scene)
-        );
+    let game = {
+        title: req.body.title,
+        description: req.body.description,
+        launch_age: req.body.year,
+        PEGI: req.body.pegi,
+        genre: genre,
+        developer: req.body.developer,
+        platform: platform,
+        link: req.body.link,
+        cover: cover !== null ? cover : oldGame.cover,
+        scene: [...keptScenes, ...scenes]
+    };
 
-        if (remainingScenes.length + scenes.length > MAX_SCENE) {
-            gErrors.push({
-                field: "scene",
-                message: "Has superado el máximo de escenas permitido."
+    let result = await games.updateGameById(req.params.id, game);
+
+    // Las copias que el formulario reenvio ya no hacen falta
+    duplicates.forEach(removeFile);
+
+    if (result.modifiedCount === 1) {
+        if (cover !== null && oldGame.cover) {
+            unlink('./uploads/' + oldGame.cover, err => {
+                if (err) console.error(err);
             });
         }
 
-        if (remainingScenes.length + scenes.length === 0) {
-            gErrors.push({
-                field: "scene",
-                message: "El videojuego debe tener al menos una imagen de escena."
+        for (let scene of removedScenes) {
+            unlink('./uploads/' + scene, err => {
+                if (err) console.error(err);
             });
-        }
-
-        if (gErrors.length > 0) {
-            window = {
-                isError: true,
-                header: "Error",
-                title: "¡Vaya! Hay algunos errores",
-                message: "No hemos podido modificar tu videojuego.",
-                errors: gErrors,
-                redirect: "/product-details/" + req.params.id + "/editgame",
-                buttonText: "Volver al formulario"
-            };
-
-        } else {
-
-            let game = {
-                title: req.body.title,
-                description: req.body.description,
-                launch_age: req.body.year,
-                PEGI: req.body.pegi,
-                genre: genre,
-                developer: req.body.developer,
-                platform: platform,
-                link: req.body.link,
-                scene: [...remainingScenes, ...scenes]
-            };
-
-            if (cover != null) {
-                game.cover = cover;
-            } else {
-                game.cover = oldGame.cover;
-            }
-
-            let result = await games.updateGameById(req.params.id, game);
-
-            if (result.modifiedCount === 1) {
-
-                if (cover != null) {
-                    unlink('./uploads/' + oldGame.cover, err => {
-                        if (err) console.error(err);
-                    });
-                }
-
-                for (let scene of validRemoveScenes) {
-                    unlink('./uploads/' + scene, err => {
-                        if (err) console.error(err);
-                    });
-                }
-            }
-
-            window = {
-                isError: false,
-                header: "Juego editado",
-                title: "Juego guardado",
-                message: "Se ha guardado correctamente el juego en el sistema",
-                errors: null,
-                redirect: `/product-details/${req.params.id}`,
-                buttonText: "Ver detalles del producto"
-            };
         }
     }
 
-    return res.render('window.html', {
-        window: window
-    });
+    return createWindowObject(
+        res,
+        false,
+        "Juego editado",
+        "Juego guardado",
+        "Se ha guardado correctamente el juego en el sistema",
+        null,
+        `/product-details/${req.params.id}`,
+        "Ver detalles del producto"
+    );
 });
 
 router.post('/existProduct', async (req, res) => {

@@ -11,3 +11,25 @@ rangeInputs.forEach(id => {
     rangeOutput.textContent = this.value;
   });
 });
+
+async function deleteGame(id) {
+
+    const response = await fetch(`/product-details/${id}/deletegame`, {
+
+      method: "POST"
+
+    })
+
+    const result = await response.json();
+
+    if (result.success) {
+
+      window.location.href = result.redirect;
+
+    } else {
+
+      showModalErrorsInBack(result.window);
+
+    }
+
+  }
