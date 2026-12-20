@@ -31,7 +31,7 @@ async function moreGames() {
       const data = await response.json();
       observer.unobserve(sentinel);
       if (data.window?.isError) {
-        showModalErrorsInBack(data.window);
+        showModal(data.window);
       }
       return;
     }

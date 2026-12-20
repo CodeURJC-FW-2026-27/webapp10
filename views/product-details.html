@@ -237,19 +237,9 @@ https://templatemo.com/tm-589-lugx-gaming
     <div class="container">
       <div class="row chg-tre-box g-4 col-md-8 mx-auto">
         <div>
-          {{#review}}
-          <h2>Editar Reseña</h2>
-          {{/review}}
-          {{^review}}
           <h2>Nueva Reseña</h2>
-          {{/review}}
         </div>
-        {{#review}}
-        <form action="/review/{{review._id}}/edit" method="POST">
-        {{/review}}
-        {{^review}}
-        <form action="/product-details/{{_id}}/addreview" method="POST">
-        {{/review}}
+        <form action="/product-details/{{_id}}/addreview" onsubmit="sendForm(event)" novalidate>
           <div class="tab-content">
             <div class="card content">
               <div class="row justify-content-center">
@@ -260,14 +250,18 @@ https://templatemo.com/tm-589-lugx-gaming
                     </h3>
 
                     <!-- User -->
-                    <div class="mb-3">
+                    <div class="mb-3 has-validation">
 
                       <label class="form-label" for="username">
                         Nombre de usuario
                       </label>
 
                       <input type="text" class="form-control" name="username" id="username" required
-                        placeholder="Nombre de usuario" value="{{review.username}}">
+                        oninput="checkusername()" placeholder="Nombre de usuario">
+
+                      <div class="invalid-feedback" id="errorUsername">
+
+                      </div>
 
                     </div>
                     <!-- Comment -->
@@ -277,7 +271,11 @@ https://templatemo.com/tm-589-lugx-gaming
                       </label>
 
                       <textarea class="form-control" rows="5" name="comment" required id="comment"
-                        placeholder="Comentario">{{review.comment}}</textarea>
+                        oninput="checkcomment()" placeholder="Comentario"></textarea>
+
+                      <div class="invalid-feedback" id="errorComment">
+
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -305,7 +303,7 @@ https://templatemo.com/tm-589-lugx-gaming
                         <label for="jugability" class="form-label">Jugabilidad</label>
                         <div style="display: flex; gap: 1rem;">
                           <output for="jugability" id="rangeValuejugability" aria-hidden="true"></output>
-                          <input type="range" class="form-range" min="0" max="5" value="{{review.score.jugability}}" id="jugability" name="jugability">
+                          <input type="range" class="form-range" min="0" max="5" id="jugability" name="jugability">
                         </div>
                       </div>
                       <!-- Graphics -->
@@ -313,7 +311,7 @@ https://templatemo.com/tm-589-lugx-gaming
                         <label for="graphics" class="form-label">Gráficos</label>
                         <div style="display: flex; gap: 1rem;">
                           <output for="graphics" id="rangeValuegraphics" aria-hidden="true"></output>
-                          <input type="range" class="form-range" min="0" max="5" value="{{review.score.graphics}}" id="graphics" name="graphics">
+                          <input type="range" class="form-range" min="0" max="5" id="graphics" name="graphics">
                         </div>
                       </div>
                       <!-- History -->
@@ -321,7 +319,7 @@ https://templatemo.com/tm-589-lugx-gaming
                         <label for="history" class="form-label">Historia</label>
                         <div style="display: flex; gap: 1rem;">
                           <output for="history" id="rangeValuehistory" aria-hidden="true"></output>
-                          <input type="range" class="form-range" min="0" max="5" value="{{review.score.history}}" id="history" name="history">
+                          <input type="range" class="form-range" min="0" max="5" id="history" name="history">
                         </div>
                       </div>
                       <!-- Price -->
@@ -329,7 +327,7 @@ https://templatemo.com/tm-589-lugx-gaming
                         <label for="price" class="form-label">Precio</label>
                         <div style="display: flex; gap: 1rem;">
                           <output for="price" id="rangeValueprice" aria-hidden="true"></output>
-                          <input type="range" class="form-range" min="0" max="5" value="{{review.score.price}}" id="price" name="price">
+                          <input type="range" class="form-range" min="0" max="5" id="price" name="price">
                         </div>
                       </div>
                     </div>
@@ -343,16 +341,9 @@ https://templatemo.com/tm-589-lugx-gaming
             <button type="reset" class="btn btn-secondary me-2">
               Cancelar
             </button>
-            {{#review}}
-              <button type="submit" class="btn btn-primary">
-                  Actualizar Reseña
-              </button>
-            {{/review}}
-            {{^review}}
-              <button type="submit" class="btn btn-primary">
-                  Enviar Reseña
-              </button>
-            {{/review}}
+            <button type="submit" class="btn btn-primary">
+              Enviar Reseña
+            </button>
           </div>
         </form>
       </div>
@@ -364,7 +355,6 @@ https://templatemo.com/tm-589-lugx-gaming
   <!-- Scripts -->
   <!-- Bootstrap core JavaScript -->
   <script src="/js/custom.js"></script>
-  <script src="/js/appModalNotification.js"></script>
   <script src="/js/formSecondaryEntity.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
   </body>
