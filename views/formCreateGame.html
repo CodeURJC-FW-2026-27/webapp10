@@ -227,8 +227,8 @@
                                 Selecciona un PEGI
                               </option>
 
-                              <option value="Sin clasificar" {{#eq_Sin calificar}}selected{{/eq_Sin calificar}}>
-                                Sin clasificar
+                              <option value="Sin calificar" {{#eq_Sin calificar}}selected{{/eq_Sin calificar}}>
+                                Sin calificar
                               </option>
 
                               <option value="3" {{#eq_3}}selected{{/eq_3}}>
@@ -282,7 +282,7 @@
                                   <input class="form-check-input" required type="checkbox" id="action" name="category"
                                     value="Accion" {{#genre_object.Accion}}checked{{/genre_object.Accion}}
                                     onchange="onChangeCheckbox('action')">
-                                  <label class="form-check-label" for="Accion">
+                                  <label class="form-check-label" for="action">
 
                                     Acción
 
@@ -318,7 +318,7 @@
                                 <div class="form-check">
 
                                   <input class="form-check-input" type="checkbox" id="puzzle" name="category"
-                                    value="Puzles" {{#genre_object.Puzle}}checked{{/genre_object.Puzle}}
+                                    value="Puzles" {{#genre_object.Puzles}}checked{{/genre_object.Puzles}}
                                     onchange="onChangeCheckbox('puzzle')">
 
                                   <label class="form-check-label" for="puzzle">
@@ -550,7 +550,7 @@
 
                                   <input class="form-check-input" type="checkbox" id="nintendoSwitch" name="platform"
                                     value="Nintendo Switch"
-                                    {{#platform_object.NintendoSwitch}}checked{{/platform_object.NintendoSwitch}}
+                                    {{#platform_object.Nintendo Switch}}checked{{/platform_object.Nintendo Switch}}
                                     onchange="onChangeCheckbox('nintendoSwitch')">
 
                                   <label class="form-check-label" for="nintendoSwitch">
@@ -570,7 +570,7 @@
 
                                   <input class="form-check-input" type="checkbox" id="mobilePhone" name="platform"
                                     value="Telefono movil"
-                                    {{#platform_object.TelefonoMovil}}checked{{/platform_object.TelefonoMovil}}
+                                    {{#platform_object.Telefono movil}}checked{{/platform_object.Telefono movil}}
                                     onchange="onChangeCheckbox('mobilePhone')">
 
                                   <label class="form-check-label" for="mobilePhone">
@@ -601,7 +601,7 @@
                             placeholder="Enlace de compra del juego" value="{{link}}" onblur="onBlurFill('link')">
 
                           <div class="invalid-feedback" id="errorLink">
-                            hola
+                            Por favor, introduzca un enlace válido.
                           </div>
 
                         </div>
