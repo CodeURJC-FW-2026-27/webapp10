@@ -222,3 +222,36 @@ Ficheros:
  - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
  - [Games.js](src/games.js).
  - [principalEntity.json](src/principalEntity.json)
+
+
+## Practica 3
+### Requisitos
+
+
+### Funcionalidad
+
+
+### Video Demostración
+
+### Participación
+#### Marcos Bermejo Salamanca
+
+#### Guillermo Hervás García
+
+#### Alejandro Sanchez Uzquiano
+
+#### Alejandro Izquierdo Rebollo
+Me he encargado principalmente de convertir la gestión de reseñas (creacuón, edición y eliminación) a AJAX. Para ello, ahora el frontEnd siempre recibe información estructurada que convierte a HTML para mostrarla en la página. Además he unificado el sistema de modales en uno único para toda la web.
+
+Commits:
+
+- [7dcf380117bc86b3ecafe37ea16b3336ef511daf](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/7dcf380117bc86b3ecafe37ea16b3336ef511daf)
+- [0c1222b66e6b48daada8477b9cd4b597bc53305c](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/0c1222b66e6b48daada8477b9cd4b597bc53305c)
+- [2bee682d20718c3baacbd654eeef74a1ddd1e628](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/2bee682d20718c3baacbd654eeef74a1ddd1e628)
+
+Ficheros:
+ - [router.js](src/router.js).
+ - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+ - [formSecondaryEntity.js](public/js/formSecondaryEntity.js)
+ - [appModalNotification.js](public/js/appModalNotification.js)
+ - [modalNotification.html](views/modalNotification.html)
