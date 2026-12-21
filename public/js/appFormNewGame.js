@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       showScenes();
 });
 
+//Create the dropdown menu for selecting years
 function createOptionsYear() {
     const selectYear = document.getElementById("year");
     const launchAge = document.getElementById("year").dataset.launchAge; //we recover the data year
@@ -17,7 +18,9 @@ function createOptionsYear() {
     
     selectYear.value = launchAge;
 }
-async function sendFormNewGame(event, edit) { // This function is called when the form is submitted
+
+//Validates the form elements and submits it
+async function sendFormNewGame(event, edit) {
     event.preventDefault();
 
     // Show spinner
@@ -42,7 +45,7 @@ async function sendFormNewGame(event, edit) { // This function is called when th
         // Disable spinner
         overlay.classList.add('d-none');
 
-        // Enable again
+        // Enable send
         btnSave.disabled = false;
     }
 }
@@ -138,6 +141,7 @@ async function checkFormatTitle(element, edit) {
     }
 }
 
+//Verify that at least one checkbox is selected.
 function onChangeCheckbox(id) {
     const name = document.getElementById(id).name;
 
@@ -157,6 +161,7 @@ function onChangeCheckbox(id) {
     });
 }
 
+//Check that the fields are filled in.
 async function fillInputs(element, edit) {
     if (element.type === "checkbox") {
         return;
@@ -208,7 +213,6 @@ async function onBlurFill(id) {
     let element = document.getElementById(id);
     checkDescriptionForm(element)
 }
-
 
 function showCover() {
     const contentCover = document.getElementById("showCover");

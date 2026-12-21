@@ -1,4 +1,5 @@
 
+//
 function setValid(element) {
     element.classList.add('is-valid');
     element.classList.remove('is-invalid');
@@ -78,6 +79,7 @@ function showModal(window) {
     modal.show();
 }
 
+//Display a modal with the errors
 async function validationsBack(event, edit, id) {
     const formData = new FormData(event.target);
     if (edit) {
@@ -103,6 +105,7 @@ async function validationsBack(event, edit, id) {
     }
 }
 
+//Show the modal when an element is created
 function showConfirmationMessage(id) {
     const modal = new bootstrap.Modal(document.getElementById('modalNotification'));
 
