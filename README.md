@@ -108,7 +108,7 @@ Commits:
 
 Ficheros:
 
-- [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+- [productdetails.html](views/product-details.html)
 
 
 #### Alejandro Izquierdo
@@ -123,7 +123,7 @@ Commits:
 
 Ficheros:
 
-- [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+- [productdetails.html](views/product-details.html)
 
 ## Practica 2
 ### Requisitos
@@ -191,7 +191,7 @@ Ficheros:
  - [Games.js](src/games.js).
  - [Router.js](src/router.js).
  - [formCreateGame.html](views/formCreateGame.html)
- - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+ - [productdetails.html](views/product-details.html)
 
 #### Alejandro Sanchez Uzquiano
 Me he encargado de la implementación de la carga inicial de datos de ejemplo, es decir cargar el JSON en la BBDD y mover las imagenes de ejemplo a la carpeta /uploads, asi he podido crear una paginacion en la pagina principal para mostrar las entidades principales del proyecto, ademas de la implementacion de las funciones del header y el footer con sus correspondientes partials para la reutilizacion de los mismos, dentro del header la implementacion consta de las opciones de categorizacion y barra de busqueda. (Tambien me ocupe de la estructuracion del template para adaptarlo a node con express)
@@ -219,7 +219,7 @@ Commits:
 
 Ficheros:
  - [Router.js](src/router.js).
- - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+ - [productdetails.html](views/product-details.html)
  - [Games.js](src/games.js).
  - [principalEntity.json](src/principalEntity.json)
 
@@ -251,7 +251,7 @@ Commits:
 
 Ficheros:
  - [router.js](src/router.js).
- - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+ - [productdetails.html](views/product-details.html)
  - [formSecondaryEntity.js](public/js/formSecondaryEntity.js)
  - [appModalNotification.js](public/js/appModalNotification.js)
  - [modalNotification.html](views/modalNotification.html)
