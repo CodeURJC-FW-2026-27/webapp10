@@ -300,6 +300,20 @@ Ficheros:
 
 #### Alejandro Sanchez Uzquiano
 
+Me he encargado de implementar el sistema de scrolling de la pagina principal y tambien de dinamizar este scrolling en el filtrado y busqueda de elementos accesible desde cualquier parte de la pagina gracias al partial del header. Como adicion he utilizado el modal creado por mi compañero Marcos, para avisar en el caso de que no se haya podido hacer conexion con la base de datos.
+
+Commits:
+
+- [0ddc46a622d5176ca1c11e47e9a46022e2cba34c](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/0ddc46a622d5176ca1c11e47e9a46022e2cba34c)
+- [84db0a6bef441e36c853a50ac08662db20b948f4](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/84db0a6bef441e36c853a50ac08662db20b948f4)
+- [0e7aaac7a5b50af6202420f500d5ac06f6b5defc](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/0e7aaac7a5b50af6202420f500d5ac06f6b5defc)
+
+Ficheros:
+ - [router.js](src/router.js).
+ - [gameScroll.js](public/js/gameScroll.js).
+ - [appModalNotification.js](public/js/appModalNotification.js)
+ - [modalNotifications.html](views/modalNotifications.html)
+
 #### Alejandro Izquierdo Rebollo
 
 Me he encargado principalmente de convertir la gestión de reseñas (creación, edición y eliminación) a AJAX. Para ello, ahora el frontEnd siempre recibe información estructurada que convierte a HTML para mostrarla en la página. Además he unificado el sistema de modales en uno único para toda la web.
