@@ -285,9 +285,9 @@ Me he encargado de los puntos correspondientes a la página de detalle que no in
 
 Commits:
 
-https://github.com/CodeURJC-FW-2026-27/webapp10/pull/39/changes/275c6894ae2df8de16bce04bcb2b131e50018ea9#diff-15adf2f2eef75bb87b4311eb406a6b18ec5925b7e75824ce7ad9cff4b8ffb6ab
-https://github.com/CodeURJC-FW-2026-27/webapp10/pull/39/changes/c29c0055fb3274a9c139bbe3fecb1b782d6d2b72
-https://github.com/CodeURJC-FW-2026-27/webapp10/pull/39/changes/30c38eefcdf58d02a3277f7342084cdb557c2f6c
+- [275c6894ae2df8de16bce04bcb2b131e50018ea9](https\://github.com/CodeURJC-FW-2026-27/webapp10/commit/275c6894ae2df8de16bce04bcb2b131e50018ea9)
+- [c29c0055fb3274a9c139bbe3fecb1b782d6d2b72](https\://github.com/CodeURJC-FW-2026-27/webapp10/commit/c29c0055fb3274a9c139bbe3fecb1b782d6d2b72)
+- [30c38eefcdf58d02a3277f7342084cdb557c2f6c](https\://github.com/CodeURJC-FW-2026-27/webapp10/commit/30c38eefcdf58d02a3277f7342084cdb557c2f6c)
 
 Ficheros:
  - [Router.js](src/router.js).
