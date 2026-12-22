@@ -223,25 +223,71 @@ Ficheros:
  - [Games.js](src/games.js).
  - [principalEntity.json](src/principalEntity.json)
 
-
 ## Practica 3
-### Requisitos
 
+### Requisitos
+Para el correcto funcionamiento de la WEB es necesario instalar una serie de dependencias.
+
+* Instalar NODE.js, para esta WEB se utiliza la versión 27.0.0-alpha.0.0.0.
+
+* Instalar mongo para almacenar los datos y utilizaremos la versión 9.0.4.
+
+* Importar unlink, de las librerías de node.js, para permitir la eliminación de imágenes.
+
+* Utilizamos una serie de módulos de NODE para ellos utilizaremos el siguiente comando:
+```
+npm install
+```
 
 ### Funcionalidad
-
+La funcionalidad de los diferentes ficheros de la página es la siguiente:
+1. [Router.js](src/router.js):
+   Este fichero es el encargado de obtener las peticiones que hace el front al back y las procesa. Por ejemplo de encarga de la recogida y validación de datos a la hora de crear un nuevo elemento, carga los datos de las plantillas para mostrar el contenido adecuado a cada juego, carga los datos de prueba en caso de que la BBDD esté vacía.
+2.  [PrincipalEntity.jsons](src/principalEntity.jsons):
+   Este fichero contiene datos de prueba para la página.
+3. [Games.js](src/games.js):
+   Este fichero es el encargado de realizar las conexiones con la BBDD, en este fichero se encuentran los diferentes métodos los cuales acceden a la BBDD para cargar juegos o consultarlos. Además es el encargado de subir todos los datos de prueba al a la BBDD.
+4. [App.js](src/app.js):
+   Este fichero se encarga de configurar y arrancar el servidor Express, carga mustache, conecta el [router.js](src/router.js) y conecta el puerto 3000 para mostrar la página.
+5. [formCreateGame.html](views/formCreateGame.html):
+   Este fichero es el encargado de mostrar un formulario en el cual se mostrarán los diferentes campos para crear o modificar las entidades principales de la página.
+6. [Window.html](views/window.html):
+   Este fichero se encarga de mostrar mensajes informativos para el usuario, como diferentes errores al cargar o al realizar acciones, o confirmaciones de creación de elementos.
+7. [modalNotifications.html](views/modalNotifications.html):
+   Este fichero es el encargado de contener la estructura HTML de la ventana modal.
+8. [appFormNewGame.js](public/js/appFormNewGame.js):
+   Este fichero es el encargado de realizar el envió del formulario, además de realizar las diversas validaciones en el front, darle interactividad al formulario, y mostrar información útil al usuario.
+9. [appModalNotification.js](public/js/appModalNotification.js):
+   Este fichero es el encargado de contener los diferentes metodos que se utilizaran para mostrar las modales con informacion.
 
 ### Video Demostración
 
 ### Participación
+
 #### Marcos Bermejo Salamanca
+
+Me he encargado de realizar las validaciones del formulario de juego en el front y de realizar la ventana modal que mostrará las notificaciones de los errores sucedidos en el back
+Commits:
+
+- [435475a2755d92cf68b68dac460b0566a5c90d7b](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/435475a2755d92cf68b68dac460b0566a5c90d7b)
+- [f75db25b60fee6d11191f963840699299b5f9ba3](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/f75db25b60fee6d11191f963840699299b5f9ba3)
+- [c444f9550f155f22257a0e5f659bfc444e03289e](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/c444f9550f155f22257a0e5f659bfc444e03289e)
+- [c256696c66dfc739c39f547ec11060932d261303](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/c256696c66dfc739c39f547ec11060932d261303)
+
+Ficheros:
+ - [Router.js](src/router.js).
+ - [formCreateGame.html](views/formCreateGame.html)
+ - [modalNotifications.html](views/modalNotifications.html).
+ - [appFormNewGame.js](public/js/appFormNewGame.js)
+ - [appModalNotification.js](public/js/appModalNotification.js)
 
 #### Guillermo Hervás García
 
 #### Alejandro Sanchez Uzquiano
 
 #### Alejandro Izquierdo Rebollo
-Me he encargado principalmente de convertir la gestión de reseñas (creacuón, edición y eliminación) a AJAX. Para ello, ahora el frontEnd siempre recibe información estructurada que convierte a HTML para mostrarla en la página. Además he unificado el sistema de modales en uno único para toda la web.
+
+Me he encargado principalmente de convertir la gestión de reseñas (creación, edición y eliminación) a AJAX. Para ello, ahora el frontEnd siempre recibe información estructurada que convierte a HTML para mostrarla en la página. Además he unificado el sistema de modales en uno único para toda la web.
 
 Commits:
 
@@ -251,7 +297,7 @@ Commits:
 
 Ficheros:
  - [router.js](src/router.js).
- - [productdetails.html](views/product-details.html)
+ - [product-details.html](views/product-details.html)
  - [formSecondaryEntity.js](public/js/formSecondaryEntity.js)
  - [appModalNotification.js](public/js/appModalNotification.js)
- - [modalNotification.html](views/modalNotification.html)
+ - [modalNotifications.html](views/modalNotifications.html)
