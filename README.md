@@ -222,3 +222,21 @@ Ficheros:
  - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
  - [Games.js](src/games.js).
  - [principalEntity.json](src/principalEntity.json)
+   
+## Practica 2
+###Participación
+####arcos Bermejo Salamanca
+Me he encargado de realizar las validaciones del formulario de juego en el front y de realizar la ventana modal que mostrará las notificaciones de los errores sucedidos en el back
+Commits:
+
+- [435475a2755d92cf68b68dac460b0566a5c90d7b](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/435475a2755d92cf68b68dac460b0566a5c90d7b)
+- [f75db25b60fee6d11191f963840699299b5f9ba3](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/f75db25b60fee6d11191f963840699299b5f9ba3)
+- [c444f9550f155f22257a0e5f659bfc444e03289e](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/c444f9550f155f22257a0e5f659bfc444e03289e)
+- [c256696c66dfc739c39f547ec11060932d261303](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/c256696c66dfc739c39f547ec11060932d261303)
+
+Ficheros:
+ - [Router.js](src/router.js).
+ - [formCreateGame.html](views/formCreateGame.html)
+ - [modalNotifications.html](views/modalNotifications.html).
+ - [appFormNewGame.js](public/js/appFormNewGame.js)
+ - [appModalNotification.js](public/js/appModalNotification.js)
