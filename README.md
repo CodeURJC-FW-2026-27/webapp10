@@ -223,9 +223,12 @@ Ficheros:
  - [Games.js](src/games.js).
  - [principalEntity.json](src/principalEntity.json)
    
-## Practica 2
-###Participación
-####arcos Bermejo Salamanca
+## Practica 3
+
+### Participación
+
+#### Marcos Bermejo Salamanca
+
 Me he encargado de realizar las validaciones del formulario de juego en el front y de realizar la ventana modal que mostrará las notificaciones de los errores sucedidos en el back
 Commits:
 
