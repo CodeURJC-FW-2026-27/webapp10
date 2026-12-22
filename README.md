@@ -283,6 +283,21 @@ Ficheros:
 
 #### Guillermo Hervás García
 
+Me he encargado de los puntos correspondientes a la página de detalle que no involucran a la entidad secundaria (Borrado del elemento de la entidad principal y página de editar un elemento), para lo cual he creado el modal de borrado y adaptado el formulario de formCreateGame.html a la edición.
+
+Commits:
+
+- [275c6894ae2df8de16bce04bcb2b131e50018ea9](https\://github.com/CodeURJC-FW-2026-27/webapp10/commit/275c6894ae2df8de16bce04bcb2b131e50018ea9)
+- [c29c0055fb3274a9c139bbe3fecb1b782d6d2b72](https\://github.com/CodeURJC-FW-2026-27/webapp10/commit/c29c0055fb3274a9c139bbe3fecb1b782d6d2b72)
+- [30c38eefcdf58d02a3277f7342084cdb557c2f6c](https\://github.com/CodeURJC-FW-2026-27/webapp10/commit/30c38eefcdf58d02a3277f7342084cdb557c2f6c)
+
+Ficheros:
+ - [Router.js](src/router.js).
+ - [formCreateGame.html](views/formCreateGame.html)
+ - [modalNotifications.html](views/modalNotifications.html).
+ - [appFormNewGame.js](public/js/appFormNewGame.js)
+ - [appModalNotification.js](public/js/appModalNotification.js)
+
 #### Alejandro Sanchez Uzquiano
 
 #### Alejandro Izquierdo Rebollo
