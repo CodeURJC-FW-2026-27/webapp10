@@ -47,44 +47,6 @@ async function sendFormNewGame(event, edit) { // This function is called when th
     }
 }
 
-function showModalOnCreateGameSuccessful(window) {
-    const modal = new bootstrap.Modal(document.getElementById('modalNotification'));
-
-    const title = document.querySelector('#modalNotification .modal-title');
-    title.innerHTML = window.title;
-    const body = document.querySelector('#modalNotification .modal-body');
-    body.innerHTML = window.message;
-
-    const footer = document.querySelector('#modalNotification .modal-footer');
-
-    footer.innerHTML = '';
-
-    const showGame = document.createElement('button');
-    showGame.type = 'button';
-    showGame.className = 'btn btn-success';
-    showGame.id = 'showGame';
-    showGame.textContent = 'Ver videojuego';
-
-    showGame.addEventListener('click', () => {
-        location.href = window.redirect;
-    });
-
-    footer.appendChild(showGame);
-
-    const goHome = document.createElement('button');
-    goHome.type = 'button';
-    goHome.className = 'btn btn-primary';
-    goHome.id = 'goHome';
-    goHome.textContent = 'Volver al inicio';
-
-    goHome.addEventListener('click', () => {
-        location.href = '/';
-    });
-
-    footer.appendChild(goHome);
-
-    modal.show();
-}
 
 async function validationsFront(event, edit) {
     const form = event.target;
@@ -140,20 +102,6 @@ async function validationsFront(event, edit) {
     return isValid;
 }
 
-function setValid(element) {
-    element.classList.add('is-valid');
-    element.classList.remove('is-invalid');
-}
-
-function setInvalid(element, container, text) {
-    element.classList.add('is-invalid');
-    element.classList.remove('is-valid');
-
-    if (text) {
-        container.textContent = text;
-    }
-}
-
 function checkFormatUrl(element) {
     if (element.value.trim()) {
         setValid(element);
@@ -170,7 +118,7 @@ function checkFormatUrl(element) {
 async function checkFormatTitle(element, edit) {
     if (!/^[A-Z]/.test(element.value)) {
         let error = document.getElementById("errorTitle");
-        setInvalid(element, error, "El titulo debe empezar por mayuscula.");
+        setInvalid(element, error, "El titulo debe empezar por mayúscula.");
     } else {
         const response = await fetch('/existProduct', {
             method: 'POST',

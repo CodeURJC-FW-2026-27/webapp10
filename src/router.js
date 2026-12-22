@@ -34,17 +34,7 @@ async function renderPages(req, res, filter, viewName) {
 
     } catch (error) {
         console.log(error);
-        return res.status(500).json({
-            window: {
-                isError: true,
-                header: "Error",
-                title: "¡Vaya! Hay algunos errores",
-                message: "No hemos podido cargar tus videojuegos.",
-                errors: [{ field: "dataBase", message: "La base de datos no ha podido cargar los datos" }],
-                redirect: "/",
-                buttonText: "Volver a la pagina principal"
-            }
-        });
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", "No hemos podido cargar tus videojuegos.", [{ field: "dataBase", message: "La base de datos no ha podido cargar los datos" }], null, null, true, false, 500);
     }
 }
 
@@ -61,8 +51,6 @@ async function callRenderPagesViewName(req, res, viewName) {
 
     await renderPages(req, res, filter, viewName);
 }
-
-
 
 const ScoreArray = function (num) {
     let array = [];
@@ -144,7 +132,7 @@ const getErrors = async function (req, genre, platform, cover, scenes, edit, cur
     } else if (!/^[A-Z]/.test(req.body.title)) {
         errors.push({
             field: "format",
-            message: "El titulo del juego debe empezar por mayuscula."
+            message: "El titulo del juego debe empezar por mayúscula."
         });
     } else if (exists && String(exists._id) !== String(currentId)) {
         errors.push({
@@ -245,48 +233,6 @@ const getErrors = async function (req, genre, platform, cover, scenes, edit, cur
     return errors;
 }
 
-const getProduct = async function (req, res) {
-
-    let game = await games.getGame(req.params.id);
-
-    if (game === null) {
-        res.redirect('/');
-        return
-    }
-    game.firstScene = game.scene[0];
-    game.scene.splice(0, 1)
-
-
-    //reviews
-    game.productId = game._id;
-    game.reviews?.map((x) => {
-        const date = new Date(x.date_publication)
-        x.formatted_date = date.toLocaleDateString();
-        x.scoreArray = {
-            jugability: ScoreArray(x.score.jugability),
-            graphics: ScoreArray(x.score.graphics),
-            history: ScoreArray(x.score.history),
-            price: ScoreArray(x.score.price),
-        }
-    })
-
-    if (req.params.review) {
-        let i = 0;
-        while (i < game.reviews.length) {
-            if (game.reviews[i]._id.toString() === req.params.review) {
-                game.review = game.reviews[i];
-                break;
-            }
-            i++
-        }
-    }
-
-
-    res.render('product-details.html', game);
-}
-
-
-
 // main page
 router.get('/', async (req, res) => {
     res.render('index.html');
@@ -314,7 +260,8 @@ router.get('/formCreateGame', (req, res) => {
     });
 });
 
-function createWindowObject(res, isError, header, title, message, gErrors = [], redirection, buttonText) {
+function createWindowObject(res, isError, header, title, message, gErrors = [], redirection = null, buttonText = null, home = false, acceptButton = false, status = 200, extra = null) {
+    
     let window = {
         isError: isError,
         header: header,
@@ -322,11 +269,14 @@ function createWindowObject(res, isError, header, title, message, gErrors = [], 
         message: message,
         errors: gErrors,
         redirect: redirection,
-        buttonText: buttonText
+        buttonText: buttonText,
+        home: home,
+        acceptButton: acceptButton
     }
 
-    return res.json({
-        window: window
+    return res.status(status).json({
+        window: window,
+        extra: extra
     });
 }
 
@@ -356,7 +306,7 @@ router.post('/newGame', upload.fields([
 
     if (gErrors.length > 0) {
         let message = "No hemos podido registrar tu videojuego. Parece que algunos datos del formulario no se han rellenado correctamente";
-        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, gErrors, "/formCreateGame", "Volver al formulario");
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, gErrors, null, null, false, true);
     } else {
         let game = {
             title: req.body.title,
@@ -374,47 +324,41 @@ router.post('/newGame', upload.fields([
         await games.addGame(game);
 
         let message = "Se ha guardado correctamente el juego en el sistema";
-        createWindowObject(res, false, "Nuevo juego", "Juego guardado", message, null, "/product-details/" + game._id, "Ver detalles del producto");
+        createWindowObject(res, false, "Nuevo juego", "Juego guardado", message, null, "/product-details/" + game._id, "Ver detalles del producto", true, false);
     }
 
 })
 
 // Product Details
 // Get
-router.get('/product-details/:id', getProduct)
+router.get('/product-details/:id', async (req, res) => {
 
-// Form edit review
-router.get('/product-details/:id/review/:review/edit', getProduct)
+    let game = await games.getGame(req.params.id);
+
+    if (game === null) {
+        res.redirect('/');
+        return
+    }
+    game.firstScene = game.scene[0];
+    game.scene.splice(0, 1)
+
+    game.reviews_json = JSON.stringify(game.reviews)
+
+    res.render('product-details.html', game);
+})
 
 // Post add review
 router.post('/review/:review/edit', async (req, res) => {
 
     let gErrors = getReviewsErrors(req);
     let product = await games.getProductByReview(req.params.review);
-    let window = {}
-
 
     if (!product) {
-        window = {
-            isError: true,
-            header: "Error",
-            title: "¡Vaya! No existe la reseña",
-            message: "No hemos podido actualizar tu reseña. Parece que no existe. Inténtalo otra vez.",
-            errors: {
-                field: "review",
-                message: "No existe la reseña"
-            },
-        }
+        let message = "No hemos podido actualizar tu reseña. Parece que no existe. Inténtalo otra vez.";
+        createWindowObject(res, true, "Error", "¡Vaya! No existe la reseña", message, [{field: "review",message: "No existe la reseña"}], null, null, false, true);
     } else if (gErrors.length > 0) {
-        window = {
-            isError: true,
-            header: "Error",
-            title: "¡Vaya! Hay algunos errores",
-            message: "No hemos podido actualizar tu reseña. Parece que algunos datos del formulario no se han rellenado correctamente.",
-            errors: gErrors,
-            redirect: "/product-details/" + product._id + "/review/" + req.params.review + "/edit#newComment",
-            buttonText: "Volver al formulario"
-        }
+        let message = "No hemos podido actualizar tu reseña. Parece que algunos datos del formulario no se han rellenado correctamente.";
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, gErrors, null, null, false, true);
     } else {
         let review = {
             username: req.body.username,
@@ -428,42 +372,21 @@ router.post('/review/:review/edit', async (req, res) => {
             date_publication: new Date()
         };
 
-        let game = await games.updateReview(req.params.review, review);
+        await games.updateReview(req.params.review, review);
+        let game = await games.getGame(product._id)
 
-        window = {
-            isError: false,
-            header: "Reseñas",
-            title: "Reseña Actualizada",
-            message: "Se ha actualizado correctamente la reseña en el sistema",
-            errors: null,
-            redirect: "/product-details/" + game._id + "/#Comments",
-            buttonText: "Ver mi reseña"
-        }
+        let message = "Se ha actualizado correctamente la reseña en el sistema";
+        createWindowObject(res, false, "Actualizar reseña", "Reseña actualizada", message, null, null, null, false, true, 200, game.reviews);
     }
-
-    return res.render('window.html', {
-        window: window
-    });
 })
 
 // Post add review
 router.post('/product-details/:id/addreview', async (req, res) => {
-
     let gErrors = getReviewsErrors(req);
 
     if (gErrors.length > 0) {
-        let window = {
-            isError: true,
-            header: "Error",
-            title: "¡Vaya! Hay algunos errores",
-            message: "No hemos podido registrar tu reseña. Parece que algunos datos del formulario no se han rellenado correctamente.",
-            errors: gErrors,
-            redirect: "/product-details/" + req.params.id,
-            buttonText: "Volver a detalles"
-        }
-        return res.render('window.html', {
-            window: window
-        });
+        let message = "No hemos podido registrar tu reseña. Parece que algunos datos del formulario no se han rellenado correctamente";
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, gErrors, null, null, false, true);
     } else {
         let review = {
             username: req.body.username,
@@ -477,75 +400,50 @@ router.post('/product-details/:id/addreview', async (req, res) => {
             date_publication: new Date()
         };
 
-        let game = await games.addReview(req.params.id, review);
+        await games.addReview(req.params.id, review);
+        let game = await games.getGame(req.params.id)
 
-        let window = {
-            isError: false,
-            header: "Reseñas",
-            title: "Reseña Creada",
-            message: "Se ha guardado correctamente la reseña en el sistema",
-            errors: null,
-            redirect: "/product-details/" + game._id + "/#Comments",
-            buttonText: "Ver mi reseña"
-        }
-        res.render('window.html', {
-            window: window
-        })
+        let message = "Se ha guardado correctamente el la reseña en el sistema";
+        createWindowObject(res, false, "Nueva reseña", "Reseña guardada", message, null, null, null, false, true, 200, game.reviews);
     }
 })
 
 // Delete comment
-router.post('/review/:review/delete', async (req, res) => {
-    let game = await games.deleteReview(req.params.review);
+router.post('/review/:review/delete', async (req, res) => {  
+    let result = await games.deleteReview(req.params.review);
 
-    let window = {
-        isError: false,
-        header: "Reseñas",
-        title: "Reseña Borrada",
-        message: "Se ha borrado correctamente la reseña en el sistema",
-        errors: null,
-        redirect: "/product-details/" + game._id,
-        buttonText: "Volver al producto"
+    if (result != null) {
+        return res.json({window: {isError: false}});
+    } else {
+        let message = "Error al borrar la reseña, intentelo más tarde";
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, [], null, null, false, true);
     }
-    res.render('window.html', {
-        window: window
-    })
 })
 
 router.post('/product-details/:id/deletegame', async (req, res) => {
 
-    let game = await games.getGame(req.params.id);
+    let result = await games.deleteGame(req.params.id);
 
-    if (!game) {
-        let message = "El juego no existe.";
-        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, [], "/product-details", "Volver al formulario");
+    if (result != null) {
+        unlink('./uploads/' + result.cover, err => {
+            if (err) console.error(err);
+        });
 
-    } else {
-
-        let result = await games.deleteGame(req.params.id);
-
-        if (result != null) {
-
-            unlink('./uploads/' + game.cover, err => {
+        for (let scene of result.scene) {
+            unlink('./uploads/' + scene, err => {
                 if (err) console.error(err);
             });
-
-            for (let scene of game.scene) {
-                unlink('./uploads/' + scene, err => {
-                    if (err) console.error(err);
-                });
-            }
-
         }
 
         res.json({
             redirect: "/",
             success: true
         })
-
+    } else {
+        let message = "El juego no existe.";
+        createWindowObject(res, true, "Error", "¡Vaya! Hay algunos errores", message, [], null, null, false, true);
     }
-}
-)
+})
 
 // Edit product
 router.get('/product-details/:id/editgame', async (req, res) => {
@@ -699,8 +597,7 @@ router.post('/product-details/:id/editgame', upload.fields([
             "¡Vaya! Hay algunos errores",
             "No hemos podido modificar tu videojuego",
             gErrors,
-            "/product-details/" + req.params.id + "/editgame",
-            "Volver al formulario"
+            null, null, false, true
         );
     }
 
@@ -744,7 +641,8 @@ router.post('/product-details/:id/editgame', upload.fields([
         "Se ha guardado correctamente el juego en el sistema",
         null,
         `/product-details/${req.params.id}`,
-        "Ver detalles del producto"
+        "Ver detalles del producto",
+        true, false
     );
 });
 

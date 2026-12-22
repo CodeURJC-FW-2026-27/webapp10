@@ -108,7 +108,7 @@ Commits:
 
 Ficheros:
 
-- [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+- [productdetails.html](views/product-details.html)
 
 
 #### Alejandro Izquierdo
@@ -123,7 +123,7 @@ Commits:
 
 Ficheros:
 
-- [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+- [productdetails.html](views/product-details.html)
 
 ## Practica 2
 ### Requisitos
@@ -191,7 +191,7 @@ Ficheros:
  - [Games.js](src/games.js).
  - [Router.js](src/router.js).
  - [formCreateGame.html](views/formCreateGame.html)
- - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+ - [productdetails.html](views/product-details.html)
 
 #### Alejandro Sanchez Uzquiano
 Me he encargado de la implementación de la carga inicial de datos de ejemplo, es decir cargar el JSON en la BBDD y mover las imagenes de ejemplo a la carpeta /uploads, asi he podido crear una paginacion en la pagina principal para mostrar las entidades principales del proyecto, ademas de la implementacion de las funciones del header y el footer con sus correspondientes partials para la reutilizacion de los mismos, dentro del header la implementacion consta de las opciones de categorizacion y barra de busqueda. (Tambien me ocupe de la estructuracion del template para adaptarlo a node con express)
@@ -219,10 +219,10 @@ Commits:
 
 Ficheros:
  - [Router.js](src/router.js).
- - [productdetails.html](https://github.com/CodeURJC-FW-2026-27/webapp10/blob/main/product-details.html)
+ - [productdetails.html](views/product-details.html)
  - [Games.js](src/games.js).
  - [principalEntity.json](src/principalEntity.json)
-   
+
 ## Practica 3
 
 ### Requisitos
@@ -234,7 +234,7 @@ Para el correcto funcionamiento de la WEB es necesario instalar una serie de dep
 
 * Importar unlink, de las librerías de node.js, para permitir la eliminación de imágenes.
 
-* Utilizamos una serie de módulos de NODE para ellos utilizaremos el siguiente comando: 
+* Utilizamos una serie de módulos de NODE para ellos utilizaremos el siguiente comando:
 ```
 npm install
 ```
@@ -260,6 +260,8 @@ La funcionalidad de los diferentes ficheros de la página es la siguiente:
 9. [appModalNotification.js](public/js/appModalNotification.js):
    Este fichero es el encargado de contener los diferentes metodos que se utilizaran para mostrar las modales con informacion.
 
+### Video Demostración
+
 ### Participación
 
 #### Marcos Bermejo Salamanca
@@ -278,7 +280,7 @@ Ficheros:
  - [modalNotifications.html](views/modalNotifications.html).
  - [appFormNewGame.js](public/js/appFormNewGame.js)
  - [appModalNotification.js](public/js/appModalNotification.js)
- - 
+
 #### Guillermo Hervás García
 
 Me he encargado de los puntos correspondientes a la página de detalle que no involucran a la entidad secundaria (Borrado del elemento de la entidad principal y página de editar un elemento), para lo cual he creado el modal de borrado y adaptado el formulario de formCreateGame.html a la edición.
@@ -295,3 +297,22 @@ Ficheros:
  - [modalNotifications.html](views/modalNotifications.html).
  - [appFormNewGame.js](public/js/appFormNewGame.js)
  - [appModalNotification.js](public/js/appModalNotification.js)
+
+#### Alejandro Sanchez Uzquiano
+
+#### Alejandro Izquierdo Rebollo
+
+Me he encargado principalmente de convertir la gestión de reseñas (creación, edición y eliminación) a AJAX. Para ello, ahora el frontEnd siempre recibe información estructurada que convierte a HTML para mostrarla en la página. Además he unificado el sistema de modales en uno único para toda la web.
+
+Commits:
+
+- [7dcf380117bc86b3ecafe37ea16b3336ef511daf](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/7dcf380117bc86b3ecafe37ea16b3336ef511daf)
+- [0c1222b66e6b48daada8477b9cd4b597bc53305c](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/0c1222b66e6b48daada8477b9cd4b597bc53305c)
+- [2bee682d20718c3baacbd654eeef74a1ddd1e628](https://github.com/CodeURJC-FW-2026-27/webapp10/commit/2bee682d20718c3baacbd654eeef74a1ddd1e628)
+
+Ficheros:
+ - [router.js](src/router.js).
+ - [product-details.html](views/product-details.html)
+ - [formSecondaryEntity.js](public/js/formSecondaryEntity.js)
+ - [appModalNotification.js](public/js/appModalNotification.js)
+ - [modalNotifications.html](views/modalNotifications.html)

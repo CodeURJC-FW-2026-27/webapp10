@@ -56,7 +56,14 @@ export async function deleteGame(id){
 
 export async function getGame(id) {
 
-    return await games.findOne({ _id: new ObjectId(id) });
+    let game = await games.findOne({ _id: new ObjectId(id) });
+    
+    game.reviews?.map((x) => {
+        const date = new Date(x.date_publication)
+        x.formatted_date = date.toLocaleDateString();
+    })
+
+    return game
 }
 
 export async function getGameByTitle(title){
